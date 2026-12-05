@@ -1,25 +1,40 @@
-# CODING AGENTS: READ THIS FIRST
+# PlateIQ
 
-This is a **handoff bundle** from Claude Design (claude.ai/design).
+Calorie and macro tracking app prototype, built with Vite + React 18.
 
-A user mocked up designs in HTML/CSS/JS using an AI design tool, then exported this bundle so a coding agent can implement the designs for real.
+## Run
 
-## What you should do — IMPORTANT
+```
+npm install
+npm run dev
+```
 
-**Read the chat transcripts first.** There are 1 chat transcript(s) in `chats/`. The transcripts show the full back-and-forth between the user and the design assistant — they tell you **what the user actually wants** and **where they landed** after iterating. Don't skip them. The final HTML files are the output, but the chat is where the intent lives.
+Open http://localhost:5173 (app) or http://localhost:5173/canvas.html (all screens).
 
-**Find the primary design file under `project/` and read it top to bottom.** The chat transcripts will tell you which file the user was last iterating on. Then **follow its imports**: open every file it pulls in (shared components, CSS, scripts) so you understand how the pieces fit together before you start implementing.
+Tap **Get started** to run onboarding and create an account, or **I have an account** to sign in.
 
-**If anything is ambiguous, ask the user to confirm before you start implementing.** It's much cheaper to clarify scope up front than to build the wrong thing.
+## Accounts and data (Supabase)
 
-## About the design files
+Without setup, the app runs in **local mode**: accounts and food logs are saved in this browser only. To store them in Supabase:
 
-The design medium is **HTML/CSS/JS** — these are prototypes, not production code. Your job is to **recreate them pixel-perfectly** in whatever technology makes sense for the target codebase (React, Vue, native, whatever fits). Match the visual output; don't copy the prototype's internal structure unless it happens to fit.
+1. Create a free project at supabase.com.
+2. In the project, open **SQL Editor → New query**, paste in `supabase/schema.sql` and click **Run**.
+3. Copy `.env.example` to `.env.local` and fill in the Project URL and the anon/publishable key from **Project Settings → API**.
+4. Restart `npm run dev`.
 
-**Don't render these files in a browser or take screenshots unless the user asks you to.** Everything you need — dimensions, colors, layout rules — is spelled out in the source. Read the HTML and CSS directly; a screenshot won't tell you anything they don't.
+By default Supabase asks new users to confirm their email before signing in. You can turn that off while developing under **Authentication → Sign In / Providers → Email**.
 
-## Bundle contents
+## Food databases
 
-- `README.md` — this file
-- `chats/` — conversation transcripts (read these!)
-- `project/` — the `PlateIQ` project files (HTML prototypes, assets, components)
+Food search uses USDA FoodData Central (everyday foods) and Open Food Facts (packaged products and barcodes). Both work without setup. For more than a few USDA searches an hour, get a free key at https://api.data.gov/signup and add it to `.env.local` as `VITE_USDA_API_KEY=...`, then restart `npm run dev`.
+
+`npm run build` makes a production build in `dist/`.
+
+## iPhone app
+
+`npm run ios` builds the app and copies it into the `ios/` Xcode project (made with Capacitor). Opening, running and publishing that project needs a Mac with Xcode, or a cloud build service.
+
+## Layout
+
+- `src/` holds the app source (see `CLAUDE.md` for what each file does).
+- `ios/` is the Xcode project for the iPhone app, and `supabase/schema.sql` sets up the database.

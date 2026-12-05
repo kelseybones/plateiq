@@ -1,5 +1,6 @@
 /* PlateIQ — design tokens + base styles */
 :root {
+  /* Base palette */
   --bg: #0a0b0d;
   --shell: #0e0f12;
   --card: #16181d;
@@ -12,21 +13,38 @@
   --danger: #ff4d4d;
   --warn: #ffb547;
 
+  /* Accent (overridable via Tweaks) */
   --accent: #c6ff3a;
   --accent-ink: #0a0b0d;
   --accent-soft: rgba(198, 255, 58, 0.14);
 
+  /* Macro hues — share chroma, vary hue around accent */
   --m-protein: #c6ff3a;
   --m-carbs: #5cd1ff;
   --m-fat: #ffb547;
 
+  /* Type */
   --f-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
+  /* Radii */
   --r-sm: 8px;
   --r: 14px;
   --r-lg: 20px;
   --r-xl: 28px;
+}
+
+[data-theme="light"] {
+  --bg: #f1f0ec;
+  --shell: #f6f5f1;
+  --card: #ffffff;
+  --card-2: #ecebe6;
+  --border: #e2e0da;
+  --border-2: #d3d1c9;
+  --text: #0e0f12;
+  --text-2: #51545b;
+  --text-3: #8b8e95;
+  --accent-ink: #0a0b0d;
 }
 
 * { box-sizing: border-box; }
@@ -45,7 +63,31 @@ input { font-family: inherit; }
 .mono { font-family: var(--f-mono); font-feature-settings: "tnum" 1, "ss01" 1; letter-spacing: -0.01em; }
 .up { text-transform: uppercase; letter-spacing: 0.08em; }
 
-/* Phone shell */
+/* Page around the phone (computer preview) */
+.stage {
+  min-height: 100vh;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  gap: 24px;
+}
+
+/* Full-screen mode: inside the iPhone app, or a phone-sized browser.
+   No preview frame; the fake status bar becomes space for the real one (the notch / Dynamic Island). */
+html.fullscreen, html.fullscreen body, html.fullscreen #root { height: 100%; overflow: hidden; background: var(--shell); }
+html.fullscreen .stage { padding: 0; min-height: 0; height: 100%; display: block; }
+html.fullscreen .desktop-only { display: none !important; }
+html.fullscreen .phone { width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
+html.fullscreen .phone-status { height: env(safe-area-inset-top, 0px); padding: 0; overflow: hidden; visibility: hidden; }
+html.fullscreen .tabbar { height: calc(92px + env(safe-area-inset-bottom, 0px)); padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
+html.native .phone-body { -webkit-overflow-scrolling: touch; overscroll-behavior: none; }
+html.native { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+html.native input, html.native textarea { -webkit-user-select: text; user-select: text; }
+
+/* Phone shell — no device frame, just a screen */
 .phone {
   width: 390px;
   height: 844px;
@@ -75,6 +117,7 @@ input { font-family: inherit; }
   flex-shrink: 0;
 }
 .phone-status .right { display: flex; gap: 6px; align-items: center; }
+.phone-status .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--text); display: inline-block; }
 
 .phone-body {
   flex: 1;
@@ -101,11 +144,17 @@ input { font-family: inherit; }
   white-space: nowrap;
 }
 .btn:active { transform: scale(0.98); }
-.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
 .btn-primary:hover { filter: brightness(1.05); }
-.btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border-2); }
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border-2);
+}
 .btn-block { width: 100%; }
-.btn-sm { height: 44px; font-size: 14px; padding: 0 18px; border-radius: 12px; }
 
 /* Card */
 .card {
@@ -114,7 +163,7 @@ input { font-family: inherit; }
   border-radius: var(--r-lg);
 }
 
-/* Text */
+/* Reusable text */
 .eyebrow {
   font-family: var(--f-mono);
   font-size: 11px;
@@ -187,7 +236,7 @@ input { font-family: inherit; }
   margin: 0 4px;
 }
 
-/* Progress bar */
+/* Progress bar primitive */
 .bar {
   height: 8px;
   background: var(--border);
@@ -207,22 +256,25 @@ input { font-family: inherit; }
 .col { display: flex; flex-direction: column; }
 .between { justify-content: space-between; }
 .center { justify-content: center; align-items: center; }
-.gap-4 { gap: 4px; }
-.gap-6 { gap: 6px; }
-.gap-8 { gap: 8px; }
-.gap-10 { gap: 10px; }
-.gap-12 { gap: 12px; }
-.gap-16 { gap: 16px; }
-.gap-20 { gap: 20px; }
+.gap-4 { gap: 4px; } .gap-6 { gap: 6px; } .gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; } .gap-16 { gap: 16px; } .gap-20 { gap: 20px; }
 
-/* Animations */
+/* Animate ring stroke */
+@keyframes ringDraw {
+  from { stroke-dashoffset: var(--ring-empty); }
+  to   { stroke-dashoffset: var(--ring-target); }
+}
+@keyframes barFill {
+  from { width: 0; }
+}
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 .fade-up { animation: fadeUp 0.5s ease both; }
 
-@keyframes scanLine {
-  0%, 100% { top: 18%; }
-  50% { top: 82%; }
-}
+/* Day swipe on dashboard */
+@keyframes dayInPrev { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@keyframes dayInNext { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+.day-in-prev { animation: dayInPrev 0.28s cubic-bezier(.2,.8,.2,1) both; }
+.day-in-next { animation: dayInNext 0.28s cubic-bezier(.2,.8,.2,1) both; }

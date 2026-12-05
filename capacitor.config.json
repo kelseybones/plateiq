@@ -1,0 +1,8 @@
+{
+  "appId": "app.plateiq",
+  "appName": "PlateIQ",
+  "webDir": "dist",
+  "ios": {
+    "contentInset": "never"
+  }
+}
