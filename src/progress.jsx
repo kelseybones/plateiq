@@ -1,5 +1,7 @@
 import React from "react";
+import { fs } from "./type.js";
 import { Icon } from "./icons.jsx";
+import { haptic } from "./native.js";
 import { ProgressBar, Chip } from "./primitives.jsx";
 import { dayFromOffset, dateFromOffset, withWeight } from "./data.js";
 import { weightUnit, lbTo, toLb, toDisplayWeight, fmtWeight } from "./units.js";
@@ -117,8 +119,8 @@ const Progress = ({ profile, mealsByDay = {}, onUpdate }) => {
   return (
     <div style={{ padding: "0 0 110px" }}>
       <div style={{ padding: "10px 24px 14px" }}>
-        <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>PERFORMANCE · TRENDS</div>
-        <h1 style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.02em", margin: "6px 0 0", lineHeight: 1.1 }}>Progress</h1>
+        <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>PERFORMANCE · TRENDS</div>
+        <h1 style={{ fontSize: fs(28), fontWeight: 600, letterSpacing: "-0.02em", margin: "6px 0 0", lineHeight: 1.1 }}>Progress</h1>
       </div>
 
       {editing ? (
@@ -129,7 +131,7 @@ const Progress = ({ profile, mealsByDay = {}, onUpdate }) => {
 
       <div style={{ padding: "4px 20px 16px" }}>
         <button type="button" className={`btn btn-block ${editing ? "btn-primary" : "btn-ghost"}`}
-          onClick={() => editing ? finishEditing() : setEditing(true)} style={{ height: 48, fontSize: 14, gap: 8 }}>
+          onClick={() => editing ? finishEditing() : setEditing(true)} style={{ minHeight: 48, height: "auto", fontSize: fs(14), gap: 8 }}>
           {editing ? <>Done</> : <><Icon name="edit" size={16}/> Edit sections</>}
         </button>
       </div>
@@ -143,7 +145,7 @@ const Highlights = ({ stats, streak }) => {
   const best = stats.streak.best;
   const diff = stats.avg7 != null && stats.goal ? Math.round(((stats.avg7 - stats.goal) / stats.goal) * 100) : null;
   return (
-    <div style={{ padding: "0 20px 16px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+    <div className="adapt-grid" style={{ padding: "0 20px 16px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
       <KpiCard label="STREAK" big={String(streak)} unit={streak === 1 ? "day" : "days"} icon="fire" highlight
         sub={streak === 0 ? "Log today to start one" : best > streak ? `Best: ${best} days` : "Your best yet"}/>
       <KpiCard label="ON TARGET" big={stats.onTargetPct == null ? "—" : String(stats.onTargetPct)} unit={stats.onTargetPct == null ? "" : "%"} icon="target"
@@ -158,14 +160,14 @@ const Highlights = ({ stats, streak }) => {
 const KpiCard = ({ label, big, unit, sub, icon, highlight }) => (
   <div className="card" style={{ padding: "16px 16px", position: "relative" }}>
     <div className="row between">
-      <span className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.14em" }}>{label}</span>
+      <span className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.14em" }}>{label}</span>
       <Icon name={icon} size={14}/>
     </div>
     <div style={{ display: "flex", alignItems: "baseline", gap: 3, marginTop: 10 }}>
-      <span className="mono" style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.03em", color: highlight ? "var(--accent)" : "var(--text)" }}>{big}</span>
-      <span className="mono" style={{ fontSize: 12, color: "var(--text-3)", whiteSpace: "nowrap", letterSpacing: "-0.03em" }}>{unit}</span>
+      <span className="mono" style={{ fontSize: fs(28), fontWeight: 600, letterSpacing: "-0.03em", color: highlight ? "var(--accent)" : "var(--text)" }}>{big}</span>
+      <span className="mono" style={{ fontSize: fs(12), color: "var(--text-3)", whiteSpace: "nowrap", letterSpacing: "-0.03em" }}>{unit}</span>
     </div>
-    <div style={{ fontSize: 13, color: "var(--text-3)", marginTop: 4, lineHeight: 1.35 }}>{sub}</div>
+    <div style={{ fontSize: fs(13), color: "var(--text-3)", marginTop: 4, lineHeight: 1.35 }}>{sub}</div>
   </div>
 );
 
@@ -187,15 +189,15 @@ const CaloriesCard = ({ stats, profile }) => {
   return (
     <div style={{ padding: "0 20px 16px" }}>
       <div className="card" style={{ padding: "18px 18px 14px" }}>
-        <div className="row between" style={{ marginBottom: 14, alignItems: "center" }}>
+        <div className="row between adapt-wrap" style={{ marginBottom: 14, alignItems: "center", rowGap: 10 }}>
           <div>
-            <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.14em" }}>
+            <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.14em" }}>
               {({ kcal: "AVERAGE CALORIES", protein: "AVERAGE PROTEIN (G)", carbs: "AVERAGE CARBS (G)", fat: "AVERAGE FAT (G)" })[metric]}
             </div>
-            <div className="mono" style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.03em", marginTop: 4 }}>
+            <div className="mono" style={{ fontSize: fs(28), fontWeight: 600, letterSpacing: "-0.03em", marginTop: 4 }}>
               {avg == null ? "—" : avg.toLocaleString()}
             </div>
-            <div className="mono" style={{ fontSize: 12, color: "var(--text-3)", marginTop: 2, letterSpacing: "0.04em" }}>
+            <div className="mono" style={{ fontSize: fs(12), color: "var(--text-3)", marginTop: 2, letterSpacing: "0.04em" }}>
               {logged.length ? `Across ${logged.length} logged ${logged.length === 1 ? "day" : "days"}` : "Nothing logged yet"}
             </div>
           </div>
@@ -209,10 +211,10 @@ const CaloriesCard = ({ stats, profile }) => {
         <BarChart series={series} max={max} goal={goal} firstDay={days[0].day} unit={unit}
           label={`${METRICS.find(m => m[0] === metric)[1]} per day for the last ${days.length} days. Average ${avg ?? "none"}${unit}, goal ${goal}${unit}.`}/>
 
-        <div className="row gap-6" style={{ marginTop: 14 }}>
+        <div className="row gap-6 adapt-wrap" style={{ marginTop: 14 }}>
           {METRICS.map(([id, label]) => (
             <Chip key={id} active={metric === id} onClick={() => setMetric(id)}
-              style={{ flex: id === "kcal" ? "1.4 1 0" : "1 1 0", minWidth: 0, padding: "0 6px", letterSpacing: "0.02em" }}>{label}</Chip>
+              style={{ flex: id === "kcal" ? "1.4 1 0" : "1 1 0", minWidth: "fit-content", padding: "0 6px", letterSpacing: "0.02em" }}>{label}</Chip>
           ))}
         </div>
       </div>
@@ -238,9 +240,9 @@ const BarChart = ({ series, max, goal, firstDay, unit, label }) => {
         })}
       </svg>
       <div className="row between" style={{ padding: "8px 0 0", color: "var(--text-3)" }}>
-        <span className="mono" style={{ fontSize: 12 }}>{shortDate(firstDay).toUpperCase()}</span>
-        <span className="mono" style={{ fontSize: 12 }}>GOAL <span style={{ color: "var(--text)" }}>{goal.toLocaleString()}{unit}</span></span>
-        <span className="mono" style={{ fontSize: 12 }}>TODAY</span>
+        <span className="mono" style={{ fontSize: fs(12) }}>{shortDate(firstDay).toUpperCase()}</span>
+        <span className="mono" style={{ fontSize: fs(12) }}>GOAL <span style={{ color: "var(--text)" }}>{goal.toLocaleString()}{unit}</span></span>
+        <span className="mono" style={{ fontSize: fs(12) }}>TODAY</span>
       </div>
     </div>
   );
@@ -292,7 +294,7 @@ const Achievements = ({ stats, profile }) => {
     <div style={{ padding: "0 20px 16px" }}>
       <div className="row between" style={{ padding: "0 4px 10px" }}>
         <span className="section-title">Achievements</span>
-        <span className="mono" style={{ fontSize: 12, color: "var(--text-3)" }}>{earned.length} OF {all.length}</span>
+        <span className="mono" style={{ fontSize: fs(12), color: "var(--text-3)" }}>{earned.length} OF {all.length}</span>
       </div>
       <div className="card" style={{ padding: "4px 18px" }}>
         {shown.map((a, i) => (
@@ -318,15 +320,15 @@ const Achievement = ({ icon, title, sub, date, earned, progress, last }) => (
       <Icon name={icon} size={18}/>
     </div>
     <div style={{ flex: 1 }}>
-      <div style={{ fontSize: 14, fontWeight: 600, color: earned ? "var(--text)" : "var(--text-2)" }}>{title}</div>
-      <div style={{ fontSize: 13, color: "var(--text-3)", marginTop: 2, lineHeight: 1.35 }}>{sub}</div>
+      <div style={{ fontSize: fs(14), fontWeight: 600, color: earned ? "var(--text)" : "var(--text-2)" }}>{title}</div>
+      <div style={{ fontSize: fs(13), color: "var(--text-3)", marginTop: 2, lineHeight: 1.35 }}>{sub}</div>
       {progress != null && (
         <div style={{ marginTop: 8, maxWidth: 180 }}>
           <ProgressBar value={progress * 100} goal={100} accent="var(--text-2)" height={4}/>
         </div>
       )}
     </div>
-    {date && <span className="mono" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.04em" }}>{date}</span>}
+    {date && <span className="mono" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.04em" }}>{date}</span>}
   </div>
 );
 
@@ -358,7 +360,7 @@ const ThisWeek = ({ stats }) => {
 
 const WeeklyRow = ({ label, kcal, pct, today, future, last }) => (
   <div style={{ padding: "12px 0", borderBottom: last ? "none" : "1px solid var(--border)", display: "flex", alignItems: "center", gap: 14 }}>
-    <span className="mono up" style={{ fontSize: 12, color: today ? "var(--accent)" : "var(--text-3)", letterSpacing: "0.12em", width: 36 }}>{label}</span>
+    <span className="mono up" style={{ fontSize: fs(12), color: today ? "var(--accent)" : "var(--text-3)", letterSpacing: "0.12em", width: 36 }}>{label}</span>
     <div style={{ flex: 1 }}>
       {kcal == null ? (
         <div style={{ height: 4, background: "var(--border)", borderRadius: 2 }}/>
@@ -366,7 +368,7 @@ const WeeklyRow = ({ label, kcal, pct, today, future, last }) => (
         <ProgressBar value={Math.min(pct, 100)} goal={100} accent={today ? "var(--accent)" : "var(--text-2)"} height={4}/>
       )}
     </div>
-    <span className="mono" style={{ fontSize: 12, color: kcal == null ? "var(--text-3)" : "var(--text)", fontWeight: 600, minWidth: 70, textAlign: "right" }}>
+    <span className="mono" style={{ fontSize: fs(12), color: kcal == null ? "var(--text-3)" : "var(--text)", fontWeight: 600, minWidth: 70, textAlign: "right" }}>
       {kcal != null ? `${kcal.toLocaleString()} · ${pct}%` : future ? "—" : today ? "Nothing yet" : "Not logged"}
     </span>
   </div>
@@ -382,31 +384,31 @@ const ArrowIcon = ({ dir }) => (
 
 const SectionEditor = ({ sections, onMove, onToggle }) => (
   <div style={{ padding: "0 20px 12px" }}>
-    <p style={{ fontSize: 13, color: "var(--text-2)", margin: "0 4px 12px" }}>Reorder sections or hide the ones you don't need.</p>
+    <p style={{ fontSize: fs(13), color: "var(--text-2)", margin: "0 4px 12px" }}>Reorder sections or hide the ones you don't need.</p>
     <div className="card" style={{ padding: "4px 16px" }}>
       {sections.map((x, i) => {
         const meta = PROGRESS_SECTIONS.find(m => m.id === x.id);
         const iconBtn = (disabled) => ({
-          width: 32, height: 32, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center",
+          width: 40, height: 36, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center",
           border: "1px solid var(--border)", color: "var(--text-2)", opacity: disabled ? 0.35 : 1,
         });
         return (
           <div key={x.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 0", borderBottom: i < sections.length - 1 ? "1px solid var(--border)" : "none" }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <button type="button" aria-label={`Move ${meta.title} up`} disabled={i === 0} onClick={() => onMove(i, -1)} style={iconBtn(i === 0)}><ArrowIcon dir="up"/></button>
-              <button type="button" aria-label={`Move ${meta.title} down`} disabled={i === sections.length - 1} onClick={() => onMove(i, 1)} style={iconBtn(i === sections.length - 1)}><ArrowIcon dir="down"/></button>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <button type="button" aria-label={`Move ${meta.title} up`} disabled={i === 0} onClick={() => { haptic.select(); onMove(i, -1); }} style={iconBtn(i === 0)}><ArrowIcon dir="up"/></button>
+              <button type="button" aria-label={`Move ${meta.title} down`} disabled={i === sections.length - 1} onClick={() => { haptic.select(); onMove(i, 1); }} style={iconBtn(i === sections.length - 1)}><ArrowIcon dir="down"/></button>
             </div>
             <div style={{ flex: 1, opacity: x.visible ? 1 : 0.5 }}>
-              <div style={{ fontSize: 14, fontWeight: 600 }}>{meta.title}</div>
-              <div style={{ fontSize: 13, color: "var(--text-2)", marginTop: 2 }}>{meta.sub}</div>
+              <div style={{ fontSize: fs(14), fontWeight: 600 }}>{meta.title}</div>
+              <div style={{ fontSize: fs(13), color: "var(--text-2)", marginTop: 2 }}>{meta.sub}</div>
             </div>
-            <button type="button" role="switch" aria-checked={x.visible} aria-label={`Show ${meta.title}`} onClick={() => onToggle(x.id)}
+            <button type="button" role="switch" aria-checked={x.visible} aria-label={`Show ${meta.title}`} onClick={() => { haptic.select(); onToggle(x.id); }}
               style={{
-                width: 44, height: 26, borderRadius: 999, padding: 3, flex: "none",
+                width: 51, height: 31, borderRadius: 999, padding: 2, flex: "none",
                 background: x.visible ? "var(--accent)" : "var(--border-2)",
                 display: "flex", justifyContent: x.visible ? "flex-end" : "flex-start", transition: "background 0.15s",
               }}>
-              <span style={{ width: 20, height: 20, borderRadius: "50%", background: x.visible ? "var(--accent-ink)" : "var(--text-2)" }}/>
+              <span style={{ width: 27, height: 27, borderRadius: "50%", background: x.visible ? "var(--accent-ink)" : "var(--text-2)" }}/>
             </button>
           </div>
         );
@@ -430,16 +432,16 @@ const WeightCard = ({ profile, units, onLogWeight }) => {
   const header = (
     <div className="row between" style={{ marginBottom: 14, alignItems: "flex-start" }}>
       <div>
-        <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.14em" }}>WEIGHT</div>
+        <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.14em" }}>WEIGHT</div>
         <div className="row gap-8" style={{ alignItems: "baseline", marginTop: 4 }}>
-          <span className="mono" style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.03em" }}>{latest ? lbTo(latest, units).toFixed(1) : "—"}</span>
-          <span className="mono" style={{ fontSize: 12, color: "var(--text-2)" }}>{u}</span>
+          <span className="mono" style={{ fontSize: fs(28), fontWeight: 600, letterSpacing: "-0.03em" }}>{latest ? lbTo(latest, units).toFixed(1) : "—"}</span>
+          <span className="mono" style={{ fontSize: fs(12), color: "var(--text-2)" }}>{u}</span>
         </div>
         {points.length >= 2 && <WeightChange first={points[0]} last={points[points.length - 1]} goal={profile.goal} units={units} range={range}/>}
       </div>
       {onLogWeight && (
         <button type="button" onClick={onLogWeight} className="mono"
-          style={{ fontSize: 12, color: "var(--accent)", letterSpacing: "0.08em", textTransform: "uppercase", fontWeight: 600, padding: "6px 2px", display: "flex", alignItems: "center", gap: 4 }}>
+          style={{ fontSize: fs(12), color: "var(--accent)", letterSpacing: "0.08em", textTransform: "uppercase", fontWeight: 600, padding: "6px 2px", display: "flex", alignItems: "center", gap: 4 }}>
           <Icon name="plus" size={14} stroke={2}/> Log weight
         </button>
       )}
@@ -453,7 +455,7 @@ const WeightCard = ({ profile, units, onLogWeight }) => {
         {points.length >= 2 ? (
           <WeightChart points={points} units={units} goalLb={profile.goal === "fat" ? profile.targetWeight : null} range={range}/>
         ) : (
-          <p style={{ fontSize: 13, color: "var(--text-2)", lineHeight: 1.5, margin: "0 0 4px" }}>
+          <p style={{ fontSize: fs(13), color: "var(--text-2)", lineHeight: 1.5, margin: "0 0 4px" }}>
             {log.length === 0
               ? "Log your weight now and then, and your trend will show up here."
               : log.length === 1 ? "One weigh-in so far. Log again on another day to see your trend."
@@ -474,7 +476,7 @@ const WeightChange = ({ first, last, goal, units, range }) => {
   const change = lbTo(last.lb, units) - lbTo(first.lb, units);
   const good = goal === "fat" ? change <= 0 : goal === "muscle" ? change >= 0 : null;
   return (
-    <div className="mono" style={{ fontSize: 12, marginTop: 4 }}>
+    <div className="mono" style={{ fontSize: fs(12), marginTop: 4 }}>
       <span style={{ fontWeight: 600, color: good == null ? "var(--text)" : good ? "var(--accent)" : "var(--warn)" }}>
         {change > 0 ? "+" : change < 0 ? "−" : "±"}{Math.abs(change).toFixed(1)} {weightUnit(units)}
       </span>
@@ -515,9 +517,9 @@ const WeightChart = ({ points, units, goalLb, range }) => {
         <path d={line} fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>
       </svg>
       <div className="row between" style={{ padding: "8px 0 0", color: "var(--text-3)" }}>
-        <span className="mono" style={{ fontSize: 12 }}>{shortDate(points[0].day).toUpperCase()}</span>
-        <span className="mono" style={{ fontSize: 12 }}>{goal != null ? <>GOAL <span style={{ color: "var(--text)" }}>{goal} {u}</span></> : null}</span>
-        <span className="mono" style={{ fontSize: 12 }}>{relDay(points[points.length - 1].day).toUpperCase()}</span>
+        <span className="mono" style={{ fontSize: fs(12) }}>{shortDate(points[0].day).toUpperCase()}</span>
+        <span className="mono" style={{ fontSize: fs(12) }}>{goal != null ? <>GOAL <span style={{ color: "var(--text)" }}>{goal} {u}</span></> : null}</span>
+        <span className="mono" style={{ fontSize: fs(12) }}>{relDay(points[points.length - 1].day).toUpperCase()}</span>
       </div>
     </>
   );
@@ -540,8 +542,8 @@ const WeighIn = ({ profile, units, onBack, onSave }) => {
         <div className="card" style={{ padding: "4px 18px", marginTop: 14 }}>
           {recent.map((e, i) => (
             <div key={e.day} className="row between" style={{ padding: "12px 0", borderBottom: i === recent.length - 1 ? "none" : "1px solid var(--border)" }}>
-              <span style={{ fontSize: 13, color: "var(--text-2)" }}>{relDay(e.day)}</span>
-              <span className="mono" style={{ fontSize: 13, fontWeight: 600 }}>{fmtWeight(e.lb, units)}</span>
+              <span style={{ fontSize: fs(13), color: "var(--text-2)" }}>{relDay(e.day)}</span>
+              <span className="mono" style={{ fontSize: fs(13), fontWeight: 600 }}>{fmtWeight(e.lb, units)}</span>
             </div>
           ))}
         </div>

@@ -1,5 +1,7 @@
 import React from "react";
+import { fs } from "./type.js";
 import { Icon } from "./icons.jsx";
+import { haptic } from "./native.js";
 // Shared primitives: ring, bars, status bar, tabbar, helpers
 
 const StatusBar = ({ time = "9:41" }) => (
@@ -86,15 +88,17 @@ const TabBar = ({ active, onChange, onPlus }) => {
     <div className="tabbar">
       <div className="tabbar-inner">
         {tabs.slice(0, 2).map(t => (
-          <button key={t.id} aria-label={t.label} className={`tab ${active === t.id ? "active" : ""}`} onClick={() => onChange(t.id)}>
+          <button key={t.id} aria-label={t.label} className={`tab ${active === t.id ? "active" : ""}`} aria-current={active === t.id ? "page" : undefined}
+            onClick={() => { if (active !== t.id) haptic.select(); onChange(t.id); }}>
             <Icon name={t.icon} size={22} />
           </button>
         ))}
-        <button className="tab-fab" onClick={onPlus} aria-label="Quick log">
+        <button className="tab-fab" onClick={() => { haptic.tap(); onPlus(); }} aria-label="Quick log">
           <Icon name="plus" size={26} stroke={2.2} />
         </button>
         {tabs.slice(2).map(t => (
-          <button key={t.id} aria-label={t.label} className={`tab ${active === t.id ? "active" : ""}`} onClick={() => onChange(t.id)}>
+          <button key={t.id} aria-label={t.label} className={`tab ${active === t.id ? "active" : ""}`} aria-current={active === t.id ? "page" : undefined}
+            onClick={() => { if (active !== t.id) haptic.select(); onChange(t.id); }}>
             <Icon name={t.icon} size={22} />
           </button>
         ))}
@@ -133,16 +137,18 @@ const Ticker = ({ value, duration = 900, format = (v) => Math.round(v).toLocaleS
 // Pill/Chip
 const Chip = ({ children, active = false, onClick, style }) => (
   <button
-    onClick={onClick}
+    type="button"
+    aria-pressed={active}
+    onClick={(e) => { if (!active) haptic.select(); onClick?.(e); }}
     style={{
-      height: 34,
+      minHeight: 34,
       padding: "0 14px",
       borderRadius: 999,
       border: `1px solid ${active ? "var(--text)" : "var(--border-2)"}`,
       background: active ? "var(--text)" : "transparent",
       color: active ? "var(--shell)" : "var(--text-2)",
       fontFamily: "var(--f-mono)",
-      fontSize: 12,
+      fontSize: fs(12),
       fontWeight: 500,
       letterSpacing: "0.04em",
       textTransform: "uppercase",

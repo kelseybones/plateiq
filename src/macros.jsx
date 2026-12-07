@@ -1,4 +1,5 @@
 import React from "react";
+import { fs } from "./type.js";
 import { ProgressBar } from "./primitives.jsx";
 import { dayFromOffset } from "./data.js";
 import { LB_PER_KG } from "./units.js";
@@ -41,8 +42,8 @@ const MacroBreakdown = ({ data, variant = "donut", mealsByDay, profile }) => {
   return (
     <div style={{ padding: "0 0 110px" }}>
       <div style={{ padding: "10px 24px 14px" }}>
-        <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>MACROS · TODAY</div>
-        <h1 style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.02em", margin: "6px 0 0", lineHeight: 1.1 }}>Breakdown</h1>
+        <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>MACROS · TODAY</div>
+        <h1 style={{ fontSize: fs(28), fontWeight: 600, letterSpacing: "-0.02em", margin: "6px 0 0", lineHeight: 1.1 }}>Breakdown</h1>
       </div>
 
       <div style={{ padding: "0 20px 18px" }}>
@@ -76,7 +77,7 @@ const MacroBreakdown = ({ data, variant = "donut", mealsByDay, profile }) => {
           <MicroRow label="Sugar"  value={sugar.known ? Math.round(sugar.total) : null} unit="g"/>
           <MicroRow label="Sodium" value={sodium.known ? Math.round(sodium.total) : null} unit="mg" goal={2400} last/>
         </div>
-        <p style={{ fontSize: 13, color: "var(--text-3)", margin: "8px 4px 0", lineHeight: 1.45 }}>
+        <p style={{ fontSize: fs(13), color: "var(--text-3)", margin: "8px 4px 0", lineHeight: 1.45 }}>
           {meals.length === 0 ? "Log food to see these." : partial
             ? "Some foods don't list these values, so totals may be low."
             : "Guides: 30 g fiber and under 2,400 mg sodium (6 g salt) a day."}
@@ -108,9 +109,9 @@ const DonutChart = ({ p, c, f, totalKcal }) => {
           })}
         </svg>
         <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-          <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>TOTAL</div>
-          <div className="mono" style={{ fontSize: 38, fontWeight: 600, letterSpacing: "-0.04em", marginTop: 2 }}>{totalKcal.toLocaleString()}</div>
-          <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.14em", marginTop: 2 }}>kcal</div>
+          <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>TOTAL</div>
+          <div className="mono" style={{ fontSize: fs(38), fontWeight: 600, letterSpacing: "-0.04em", marginTop: 2 }}>{totalKcal.toLocaleString()}</div>
+          <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.14em", marginTop: 2 }}>kcal</div>
         </div>
       </div>
       <Legend p={p} c={c} f={f}/>
@@ -121,8 +122,8 @@ const DonutChart = ({ p, c, f, totalKcal }) => {
 const StackedBar = ({ p, c, f, totalKcal }) => (
   <div className="col" style={{ gap: 18, padding: "10px 0" }}>
     <div className="col center" style={{ gap: 4 }}>
-      <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>TOTAL TODAY</div>
-      <div className="mono" style={{ fontSize: 48, fontWeight: 600, letterSpacing: "-0.04em" }}>{totalKcal.toLocaleString()}<span style={{ fontSize: 14, color: "var(--text-3)", marginLeft: 6 }}>kcal</span></div>
+      <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>TOTAL TODAY</div>
+      <div className="mono" style={{ fontSize: fs(48), fontWeight: 600, letterSpacing: "-0.04em" }}>{totalKcal.toLocaleString()}<span style={{ fontSize: fs(14), color: "var(--text-3)", marginLeft: 6 }}>kcal</span></div>
     </div>
     <div style={{ height: 36, borderRadius: 10, overflow: "hidden", display: "flex", border: "1px solid var(--border)" }}>
       <div style={{ width: `${p*100}%`, background: "var(--m-protein)", transition: "width 0.9s" }}/>
@@ -158,19 +159,19 @@ const RadialChart = ({ p, pG, c, cG, f, fG, totalKcal }) => {
           })}
         </svg>
         <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-          <div className="mono" style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.04em" }}>{totalKcal.toLocaleString()}</div>
-          <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.14em", marginTop: 2 }}>kcal</div>
+          <div className="mono" style={{ fontSize: fs(28), fontWeight: 600, letterSpacing: "-0.04em" }}>{totalKcal.toLocaleString()}</div>
+          <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.14em", marginTop: 2 }}>kcal</div>
         </div>
       </div>
       <div className="row gap-16">
         {rings.map((r, i) => (
           <div key={i} className="col center" style={{ gap: 2 }}>
-            <span className="mono" style={{ fontSize: 12, fontWeight: 600, color: r.color }}>{r.label}</span>
-            <span className="mono" style={{ fontSize: 13, fontWeight: 600 }}>{Math.round(r.val * 100)}%</span>
+            <span className="mono" style={{ fontSize: fs(12), fontWeight: 600, color: r.color }}>{r.label}</span>
+            <span className="mono" style={{ fontSize: fs(13), fontWeight: 600 }}>{Math.round(r.val * 100)}%</span>
           </div>
         ))}
       </div>
-      <div className="mono" style={{ fontSize: 12, color: "var(--text-3)", marginTop: -6 }}>of daily goal</div>
+      <div className="mono" style={{ fontSize: fs(12), color: "var(--text-3)", marginTop: -6 }}>of daily goal</div>
     </div>
   );
 };
@@ -186,9 +187,9 @@ const LegendDot = ({ color, label, pct }) => (
   <div className="col center" style={{ gap: 4 }}>
     <div className="row gap-6" style={{ alignItems: "center" }}>
       <div style={{ width: 8, height: 8, borderRadius: 2, background: color }}/>
-      <span className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.12em" }}>{label}</span>
+      <span className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.12em" }}>{label}</span>
     </div>
-    <span className="mono" style={{ fontSize: 14, fontWeight: 600 }}>{pct}%</span>
+    <span className="mono" style={{ fontSize: fs(14), fontWeight: 600 }}>{pct}%</span>
   </div>
 );
 
@@ -196,25 +197,25 @@ const MacroDetail = ({ name, code, value, goal, kcal, pct, color, extras }) => {
   const remaining = Math.max(0, goal - value);
   return (
     <div className="card" style={{ padding: "18px 20px" }}>
-      <div className="row between" style={{ alignItems: "flex-start" }}>
-        <div className="row gap-12" style={{ alignItems: "center" }}>
+      <div className="row between adapt-wrap" style={{ alignItems: "flex-start", gap: 10 }}>
+        <div className="row gap-12" style={{ alignItems: "center", flex: "1 1 auto", minWidth: 0 }}>
           <div style={{
-            width: 36, height: 36, borderRadius: 10,
+            width: 36, height: 36, borderRadius: 10, flex: "none",
             background: color, color: "var(--accent-ink)",
             display: "flex", alignItems: "center", justifyContent: "center",
           }}>
-            <span className="mono" style={{ fontSize: 16, fontWeight: 700 }}>{code}</span>
+            <span className="mono" style={{ fontSize: fs(16), fontWeight: 700 }}>{code}</span>
           </div>
           <div>
-            <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: "-0.005em" }}>{name}</div>
-            <div className="mono" style={{ fontSize: 12, color: "var(--text-3)", marginTop: 3 }}>{kcal} kcal · {pct}% of intake</div>
+            <div style={{ fontSize: fs(15), fontWeight: 600, letterSpacing: "-0.005em" }}>{name}</div>
+            <div className="mono" style={{ fontSize: fs(12), color: "var(--text-3)", marginTop: 3 }}>{kcal} kcal · {pct}% of intake</div>
           </div>
         </div>
-        <div className="col" style={{ alignItems: "flex-end" }}>
-          <div className="mono" style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em" }}>
-            {value}<span style={{ fontSize: 12, color: "var(--text-3)" }}>g</span>
+        <div className="col" style={{ alignItems: "flex-end", marginLeft: "auto" }}>
+          <div className="mono" style={{ fontSize: fs(22), fontWeight: 600, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>
+            {value}<span style={{ fontSize: fs(12), color: "var(--text-3)" }}>g</span>
           </div>
-          <div className="mono" style={{ fontSize: 12, color: "var(--text-3)" }}>/ {goal}g</div>
+          <div className="mono" style={{ fontSize: fs(12), color: "var(--text-3)" }}>/ {goal}g</div>
         </div>
       </div>
       <div style={{ marginTop: 14 }}>
@@ -229,16 +230,16 @@ const MacroDetail = ({ name, code, value, goal, kcal, pct, color, extras }) => {
 };
 const ExtraStat = ({ label, value }) => (
   <div>
-    <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.14em" }}>{label}</div>
-    <div className="mono" style={{ fontSize: 13, fontWeight: 600, marginTop: 2 }}>{value}</div>
+    <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.14em" }}>{label}</div>
+    <div className="mono" style={{ fontSize: fs(13), fontWeight: 600, marginTop: 2 }}>{value}</div>
   </div>
 );
 // value null = no data; goal optional (no bar without one)
 const MicroRow = ({ label, value, unit, goal, last }) => (
   <div style={{ padding: "12px 0", borderBottom: last ? "none" : "1px solid var(--border)" }}>
     <div className="row between" style={{ marginBottom: goal ? 6 : 0 }}>
-      <span style={{ fontSize: 13, color: "var(--text-2)" }}>{label}</span>
-      <span className="mono" style={{ fontSize: 12 }}>
+      <span style={{ fontSize: fs(13), color: "var(--text-2)" }}>{label}</span>
+      <span className="mono" style={{ fontSize: fs(12) }}>
         <span style={{ color: "var(--text)", fontWeight: 600 }}>{value == null ? "—" : `${value.toLocaleString()}${unit}`}</span>
         {goal && <span style={{ color: "var(--text-3)" }}> / {goal.toLocaleString()}{unit}</span>}
       </span>

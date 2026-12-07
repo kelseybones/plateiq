@@ -1,7 +1,9 @@
 import React from "react";
+import { fs } from "./type.js";
 import { dateFromOffset } from "./data.js";
 import { Icon } from "./icons.jsx";
 import { Ring, ProgressBar, Ticker } from "./primitives.jsx";
+import { haptic, confirmAction } from "./native.js";
 // Dashboard / Home screen — multiple layout variants
 
 // ---- Day navigation (swipe / arrows between days) ----
@@ -38,6 +40,7 @@ const DaySwipe = ({ children }) => {
   const go = (d) => {
     const next = Math.min(0, offset + d);
     if (next === offset) return;
+    haptic.select();
     setDir(d < 0 ? "prev" : "next");
     setOffset(next);
   };
@@ -65,13 +68,13 @@ const DayNav = () => {
   return (
     <div className="row gap-8" style={{ alignItems: "center" }}>
       <DayArrow dir="prev" label="Previous day" onClick={() => go(-1)}/>
-      <div className="mono" aria-live="polite" style={{ fontSize: 12, color: isToday ? "var(--text-2)" : "var(--accent)", letterSpacing: "0.12em", textTransform: "uppercase", minWidth: 88, textAlign: "center" }}>
+      <div className="mono" aria-live="polite" style={{ fontSize: fs(12), color: isToday ? "var(--text-2)" : "var(--accent)", letterSpacing: "0.12em", textTransform: "uppercase", minWidth: 88, textAlign: "center", whiteSpace: "nowrap" }}>
         {dayShort(ctx.offset)}
       </div>
       <DayArrow dir="next" label="Next day" disabled={isToday} onClick={() => go(1)}/>
       {!isToday && (
         <button type="button" onClick={() => ctx.setOffset(0)} className="mono"
-          style={{ fontSize: 12, letterSpacing: "0.1em", color: "var(--text-2)", padding: "4px 8px", borderRadius: 999, border: "1px solid var(--border-2)" }}>
+          style={{ fontSize: fs(12), letterSpacing: "0.1em", color: "var(--text-2)", padding: "4px 8px", borderRadius: 999, border: "1px solid var(--border-2)" }}>
           TODAY
         </button>
       )}
@@ -80,10 +83,10 @@ const DayNav = () => {
 };
 
 const ScreenHeader = ({ greeting, date, streak }) => (
-  <div className="row between" style={{ padding: "8px 24px 18px" }}>
+  <div className="row between adapt-wrap" style={{ padding: "8px 24px 18px", rowGap: 10 }}>
     <div>
       <DayNav/>
-      <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em", marginTop: 6 }}>
+      <div style={{ fontSize: fs(22), fontWeight: 600, letterSpacing: "-0.02em", marginTop: 6 }}>
         {greeting}
       </div>
     </div>
@@ -94,7 +97,7 @@ const ScreenHeader = ({ greeting, date, streak }) => (
         background: "var(--card)",
       }}>
         <Icon name="fire" size={16} />
-        <span className="mono" style={{ fontSize: 12, fontWeight: 600 }}>{streak} {streak === 1 ? "day" : "days"}</span>
+        <span className="mono" style={{ fontSize: fs(12), fontWeight: 600, whiteSpace: "nowrap" }}>{streak} {streak === 1 ? "day" : "days"}</span>
       </div>
     )}
   </div>
@@ -111,11 +114,11 @@ const RingHero = ({ consumed, goal }) => {
         stroke={14}
         label={
           <>
-            <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>EATEN</div>
-            <div className="mono" style={{ fontSize: 56, fontWeight: 600, lineHeight: 1, letterSpacing: "-0.04em", marginTop: 4 }}>
+            <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>EATEN</div>
+            <div className="mono" style={{ fontSize: fs(56), fontWeight: 600, lineHeight: 1, letterSpacing: "-0.04em", marginTop: 4 }}>
               <Ticker value={consumed} />
             </div>
-            <div className="mono" style={{ fontSize: 12, color: "var(--text-3)", marginTop: 4 }}>
+            <div className="mono" style={{ fontSize: fs(12), color: "var(--text-3)", marginTop: 4 }}>
               of {goal.toLocaleString()} kcal
             </div>
           </>
@@ -134,11 +137,11 @@ const RingHero = ({ consumed, goal }) => {
 
 const Stat = ({ label, value, unit, highlight }) => (
   <div className="col center">
-    <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>{label}</div>
-    <div className="mono" style={{ fontSize: 18, fontWeight: 600, color: highlight ? "var(--accent)" : "var(--text)", marginTop: 4 }}>
+    <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>{label}</div>
+    <div className="mono" style={{ fontSize: fs(18), fontWeight: 600, color: highlight ? "var(--accent)" : "var(--text)", marginTop: 4 }}>
       {value}
     </div>
-    <div className="mono" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.1em", marginTop: 2 }}>{unit}</div>
+    <div className="mono" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.1em", marginTop: 2 }}>{unit}</div>
   </div>
 );
 
@@ -149,15 +152,15 @@ const MacroBar = ({ name, code, value, goal, color, big = false }) => {
       <div className="row between" style={{ alignItems: "baseline" }}>
         <div className="row gap-8" style={{ alignItems: "baseline" }}>
           {big ? (
-            <span style={{ fontSize: 14, fontWeight: 600, letterSpacing: "-0.01em" }}>{name}</span>
+            <span style={{ fontSize: fs(14), fontWeight: 600, letterSpacing: "-0.01em" }}>{name}</span>
           ) : (
-            <span className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.14em" }}>{code}</span>
+            <span className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.14em" }}>{code}</span>
           )}
         </div>
         <div className="row gap-6" style={{ alignItems: "baseline" }}>
-          <span className="mono" style={{ fontSize: big ? 18 : 13, fontWeight: 600 }}>{Math.round(value)}</span>
-          <span className="mono" style={{ fontSize: 12, color: "var(--text-3)" }}>/ {goal}g</span>
-          <span className="mono" style={{ fontSize: 12, color: pct >= 100 ? "var(--accent)" : "var(--text-3)", marginLeft: 6 }}>{pct}%</span>
+          <span className="mono" style={{ fontSize: fs(big ? 18 : 13), fontWeight: 600 }}>{Math.round(value)}</span>
+          <span className="mono" style={{ fontSize: fs(12), color: "var(--text-3)" }}>/ {goal}g</span>
+          <span className="mono" style={{ fontSize: fs(12), color: pct >= 100 ? "var(--accent)" : "var(--text-3)", marginLeft: 6 }}>{pct}%</span>
         </div>
       </div>
       <ProgressBar value={value} goal={goal} accent={color} height={big ? 10 : 6}/>
@@ -176,22 +179,90 @@ const MealRow = ({ meal, onClick }) => (
       background: "var(--card-2)", display: "flex", alignItems: "center", justifyContent: "center",
       color: "var(--text-2)", flex: "none",
     }}>
-      <span className="mono" style={{ fontSize: 12, fontWeight: 600 }}>{meal.time}</span>
+      <span className="mono" style={{ fontSize: fs(12), fontWeight: 600 }}>{meal.time}</span>
     </div>
     <div style={{ flex: 1, minWidth: 0 }}>
-      <div style={{ fontSize: 14, fontWeight: 500, letterSpacing: "-0.005em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+      <div className="adapt-clip" style={{ fontSize: fs(14), fontWeight: 500, letterSpacing: "-0.005em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
         {meal.name}
       </div>
-      <div className="mono" style={{ fontSize: 12, color: "var(--text-3)", marginTop: 3, letterSpacing: "0.04em" }}>
+      <div className="mono" style={{ fontSize: fs(12), color: "var(--text-3)", marginTop: 3, letterSpacing: "0.04em" }}>
         {meal.slot.toUpperCase()}{meal.grams ? ` · ${meal.grams}${(meal.unit || "g").toUpperCase()}` : ""} · P {meal.p}g · C {meal.c}g · F {meal.f}g
       </div>
     </div>
     <div className="col" style={{ alignItems: "flex-end" }}>
-      <div className="mono" style={{ fontSize: 16, fontWeight: 600 }}>{meal.kcal}</div>
-      <div className="mono" style={{ fontSize: 12, color: "var(--text-3)" }}>kcal</div>
+      <div className="mono" style={{ fontSize: fs(16), fontWeight: 600 }}>{meal.kcal}</div>
+      <div className="mono" style={{ fontSize: fs(12), color: "var(--text-3)" }}>kcal</div>
     </div>
   </button>
 );
+
+// iPhone-style swipe left on a row to reveal a red Delete button (asks "are you sure?" first).
+// Horizontal drags here don't reach the day swipe behind it.
+const DELETE_W = 88;
+const SwipeToDelete = ({ children, label, onDelete }) => {
+  const [x, setX] = React.useState(0);       // current offset (0 = closed, -DELETE_W = open)
+  const [dragging, setDragging] = React.useState(false);
+  const drag = React.useRef(null);
+  const moved = React.useRef(false);
+  if (!onDelete) return children;
+
+  const onDown = (e) => { drag.current = { x0: e.clientX, y0: e.clientY, base: x, horiz: null, id: e.pointerId }; moved.current = false; };
+  const onMove = (e) => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+    if (d.horiz === null) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      d.horiz = Math.abs(dx) > Math.abs(dy);
+      // Vertical: let the page scroll. Rightward on a closed row: leave it to the day swipe
+      if (!d.horiz || (dx > 0 && d.base === 0)) { drag.current = null; return; }
+      e.currentTarget.setPointerCapture?.(d.id);
+      setDragging(true);
+    }
+    moved.current = true;
+    e.stopPropagation();
+    const next = Math.max(-DELETE_W * 1.4, Math.min(0, d.base + dx));
+    if ((x > -DELETE_W / 2) !== (next > -DELETE_W / 2)) haptic.select();
+    setX(next);
+  };
+  const onUp = (e) => {
+    const d = drag.current;
+    drag.current = null;
+    setDragging(false);
+    if (!d || !d.horiz) return;
+    e.stopPropagation();
+    setX(x < -DELETE_W / 2 ? -DELETE_W : 0);
+  };
+  const ask = async () => {
+    if (await confirmAction({ title: `Delete ${label}?`, message: "It will be removed from this day's log.", action: "Delete food" })) {
+      const ok = await onDelete();
+      if (!ok) setX(0);
+    } else setX(0);
+  };
+  return (
+    <div style={{ position: "relative", borderRadius: 14, overflow: "hidden" }}>
+      <button type="button" onClick={ask} aria-label={`Delete ${label}`} tabIndex={x === 0 ? -1 : 0}
+        style={{
+          position: "absolute", top: 0, bottom: 0, right: 0, width: Math.max(DELETE_W, -x),
+          background: "var(--danger)", color: "#fff", display: "flex", flexDirection: "column",
+          alignItems: "center", justifyContent: "center", gap: 4, fontSize: fs(13), fontWeight: 600,
+          visibility: x === 0 && !dragging ? "hidden" : "visible",
+        }}>
+        <Icon name="trash" size={18}/>Delete
+      </button>
+      <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}
+        onPointerCancel={() => { drag.current = null; setDragging(false); setX(0); }}
+        onClickCapture={(e) => {
+          // A drag isn't a tap; and tapping an open row just closes it
+          if (moved.current) { e.stopPropagation(); e.preventDefault(); moved.current = false; }
+          else if (x !== 0) { e.stopPropagation(); e.preventDefault(); setX(0); }
+        }}
+        style={{ transform: `translateX(${x}px)`, transition: dragging ? "none" : "transform 0.25s cubic-bezier(.2,.8,.2,1)", touchAction: "pan-y", position: "relative" }}>
+        {children}
+      </div>
+    </div>
+  );
+};
 
 const MEAL_SLOTS = [
   { id: "breakfast", label: "Breakfast", icon: "sunrise",  window: "06–10" },
@@ -207,13 +278,13 @@ const LogViewToggle = ({ view, onChange }) => (
     border: "1px solid var(--border)",
   }}>
     {[["meals", "By meal"], ["list", "List"]].map(([id, label]) => (
-      <button key={id} onClick={() => onChange(id)}
+      <button key={id} type="button" aria-pressed={view === id} onClick={() => { if (view !== id) haptic.select(); onChange(id); }}
         style={{
           padding: "6px 12px", borderRadius: 8,
           background: view === id ? "var(--card)" : "transparent",
           border: view === id ? "1px solid var(--border-2)" : "1px solid transparent",
           color: view === id ? "var(--text)" : "var(--text-3)",
-          fontFamily: "var(--f-mono)", fontSize: 12, fontWeight: 600,
+          fontFamily: "var(--f-mono)", fontSize: fs(12), fontWeight: 600,
           letterSpacing: "0.06em", textTransform: "uppercase",
         }}>{label}</button>
     ))}
@@ -241,16 +312,16 @@ const MealGroupCard = ({ slot, meals, onOpen }) => {
         <Icon name={slot.icon} size={20}/>
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: "-0.01em" }}>{slot.label}</div>
-        <div className="mono" style={{ fontSize: 12, color: "var(--text-3)", marginTop: 4, letterSpacing: "0.04em" }}>
+        <div style={{ fontSize: fs(15), fontWeight: 600, letterSpacing: "-0.01em" }}>{slot.label}</div>
+        <div className="mono" style={{ fontSize: fs(12), color: "var(--text-3)", marginTop: 4, letterSpacing: "0.04em" }}>
           {empty ? "NOTHING LOGGED" : `P ${Math.round(totals.p)}G · C ${Math.round(totals.c)}G · F ${Math.round(totals.f)}G`}
         </div>
       </div>
       <div className="col" style={{ alignItems: "flex-end" }}>
-        <div className="mono" style={{ fontSize: 18, fontWeight: 600, color: empty ? "var(--text-3)" : "var(--text)" }}>
+        <div className="mono" style={{ fontSize: fs(18), fontWeight: 600, color: empty ? "var(--text-3)" : "var(--text)" }}>
           {empty ? "—" : totals.kcal}
         </div>
-        <div className="mono" style={{ fontSize: 12, color: "var(--text-3)" }}>kcal</div>
+        <div className="mono" style={{ fontSize: fs(12), color: "var(--text-3)" }}>kcal</div>
       </div>
       <Icon name="chevron" size={16} stroke={2}/>
     </button>
@@ -258,7 +329,7 @@ const MealGroupCard = ({ slot, meals, onOpen }) => {
 };
 
 // Layout: ring-first (default)
-const DashRingFirst = ({ data, onLog, onMeal, view, onView, onOpenMeal }) => (
+const DashRingFirst = ({ data, onLog, onMeal, view, onView, onOpenMeal, onDeleteMeal }) => (
   <div style={{ padding: "0 0 110px" }}>
     <ScreenHeader greeting={data.name ? `Hey, ${data.name}.` : "Hey there."} date={dayShort(0)} streak={data.streak || 0} />
     <RingHero consumed={data.consumed} goal={data.calorieGoal} />
@@ -280,12 +351,12 @@ const DashRingFirst = ({ data, onLog, onMeal, view, onView, onOpenMeal }) => (
       </button>
     </div>
 
-    <LogSection meals={data.meals} view={view} onView={onView} onMeal={onMeal} onOpenMeal={onOpenMeal}/>
+    <LogSection meals={data.meals} view={view} onView={onView} onMeal={onMeal} onOpenMeal={onOpenMeal} onDeleteMeal={onDeleteMeal}/>
   </div>
 );
 
 // Layout: split (ring + bar side-by-side hero)
-const DashSplit = ({ data, onLog, onMeal, view, onView, onOpenMeal }) => {
+const DashSplit = ({ data, onLog, onMeal, view, onView, onOpenMeal, onDeleteMeal }) => {
   const pct = Math.round((data.consumed / data.calorieGoal) * 100);
   return (
     <div style={{ padding: "0 0 110px" }}>
@@ -294,32 +365,32 @@ const DashSplit = ({ data, onLog, onMeal, view, onView, onOpenMeal }) => {
         <div className="card" style={{ padding: 18, flex: 1, display: "flex", flexDirection: "column", alignItems: "center" }}>
           <Ring value={data.consumed} goal={data.calorieGoal} size={150} stroke={11} label={
             <>
-              <div className="mono" style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.04em" }}>{pct}%</div>
-              <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>OF KCAL</div>
+              <div className="mono" style={{ fontSize: fs(28), fontWeight: 600, letterSpacing: "-0.04em" }}>{pct}%</div>
+              <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>OF KCAL</div>
             </>
           }/>
           <div className="row gap-6" style={{ marginTop: 14 }}>
-            <span className="mono" style={{ fontSize: 17, fontWeight: 600 }}>{data.consumed.toLocaleString()}</span>
-            <span className="mono" style={{ fontSize: 12, color: "var(--text-3)" }}>/ {data.calorieGoal.toLocaleString()}</span>
+            <span className="mono" style={{ fontSize: fs(17), fontWeight: 600 }}>{data.consumed.toLocaleString()}</span>
+            <span className="mono" style={{ fontSize: fs(12), color: "var(--text-3)" }}>/ {data.calorieGoal.toLocaleString()}</span>
           </div>
         </div>
         <div className="card" style={{ padding: 18, flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
           <div>
-            <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>PROTEIN</div>
-            <div className="mono" style={{ fontSize: 38, fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 1, marginTop: 6 }}>
-              {data.p}<span style={{ fontSize: 16, color: "var(--text-3)" }}>g</span>
+            <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>PROTEIN</div>
+            <div className="mono" style={{ fontSize: fs(38), fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 1, marginTop: 6 }}>
+              {data.p}<span style={{ fontSize: fs(16), color: "var(--text-3)" }}>g</span>
             </div>
-            <div className="mono" style={{ fontSize: 12, color: "var(--text-3)", marginTop: 4 }}>of {data.pGoal}g · {Math.round(data.p/data.pGoal*100)}%</div>
+            <div className="mono" style={{ fontSize: fs(12), color: "var(--text-3)", marginTop: 4 }}>of {data.pGoal}g · {Math.round(data.p/data.pGoal*100)}%</div>
           </div>
           <ProgressBar value={data.p} goal={data.pGoal} accent="var(--accent)" height={8}/>
           <div className="row between" style={{ marginTop: 4 }}>
             <div>
-              <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)" }}>CARBS</div>
-              <div className="mono" style={{ fontSize: 14, fontWeight: 600 }}>{data.c}g</div>
+              <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)" }}>CARBS</div>
+              <div className="mono" style={{ fontSize: fs(14), fontWeight: 600 }}>{data.c}g</div>
             </div>
             <div>
-              <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)" }}>FAT</div>
-              <div className="mono" style={{ fontSize: 14, fontWeight: 600 }}>{data.f}g</div>
+              <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)" }}>FAT</div>
+              <div className="mono" style={{ fontSize: fs(14), fontWeight: 600 }}>{data.f}g</div>
             </div>
           </div>
         </div>
@@ -330,13 +401,13 @@ const DashSplit = ({ data, onLog, onMeal, view, onView, onOpenMeal }) => {
           <Icon name="plus" size={18} stroke={2.2}/> Log a meal
         </button>
       </div>
-      <LogSection meals={data.meals} view={view} onView={onView} onMeal={onMeal} onOpenMeal={onOpenMeal}/>
+      <LogSection meals={data.meals} view={view} onView={onView} onMeal={onMeal} onOpenMeal={onOpenMeal} onDeleteMeal={onDeleteMeal}/>
     </div>
   );
 };
 
 // Layout: stacked (calories number-led, no big ring)
-const DashStacked = ({ data, onLog, onMeal, view, onView, onOpenMeal }) => {
+const DashStacked = ({ data, onLog, onMeal, view, onView, onOpenMeal, onDeleteMeal }) => {
   const { offset } = React.useContext(DayContext) || { offset: 0 };
   const remaining = Math.max(0, data.calorieGoal - data.consumed);
   const pct = Math.round((data.consumed / data.calorieGoal) * 100);
@@ -345,19 +416,19 @@ const DashStacked = ({ data, onLog, onMeal, view, onView, onOpenMeal }) => {
       <ScreenHeader greeting={data.name ? `Hey, ${data.name}.` : "Hey there."} date={dayShort(0)} streak={data.streak || 0} />
 
       <div style={{ padding: "0 24px 16px" }}>
-        <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>REMAINING{offset === 0 ? " TODAY" : ""}</div>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginTop: 6 }}>
-          <div className="mono" style={{ fontSize: 76, fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 0.9 }}>
+        <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>REMAINING{offset === 0 ? " TODAY" : ""}</div>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", columnGap: 8, marginTop: 6 }}>
+          <div className="mono" style={{ fontSize: fs(76), fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 0.9 }}>
             <Ticker value={remaining}/>
           </div>
-          <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>kcal</div>
+          <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>kcal</div>
         </div>
         <div className="row between" style={{ marginTop: 14, alignItems: "baseline" }}>
-          <div className="mono" style={{ fontSize: 12, color: "var(--text-2)" }}>
+          <div className="mono" style={{ fontSize: fs(12), color: "var(--text-2)" }}>
             <span style={{ color: "var(--text)" }}>{data.consumed.toLocaleString()}</span>
             <span style={{ color: "var(--text-3)" }}> / {data.calorieGoal.toLocaleString()} kcal</span>
           </div>
-          <div className="mono" style={{ fontSize: 12, color: "var(--accent)" }}>{pct}%</div>
+          <div className="mono" style={{ fontSize: fs(12), color: "var(--accent)" }}>{pct}%</div>
         </div>
         <div style={{ marginTop: 8 }}>
           <ProgressBar value={data.consumed} goal={data.calorieGoal} accent="var(--accent)" height={6}/>
@@ -379,12 +450,12 @@ const DashStacked = ({ data, onLog, onMeal, view, onView, onOpenMeal }) => {
           <Icon name="plus" size={18} stroke={2.2}/> Log a meal
         </button>
       </div>
-      <LogSection meals={data.meals} view={view} onView={onView} onMeal={onMeal} onOpenMeal={onOpenMeal}/>
+      <LogSection meals={data.meals} view={view} onView={onView} onMeal={onMeal} onOpenMeal={onOpenMeal} onDeleteMeal={onDeleteMeal}/>
     </div>
   );
 };
 
-const LogSection = ({ meals, view, onView, onMeal, onOpenMeal }) => {
+const LogSection = ({ meals, view, onView, onMeal, onOpenMeal, onDeleteMeal }) => {
   const { offset } = React.useContext(DayContext) || { offset: 0 };
   return (
   <div style={{ padding: "8px 20px 0" }}>
@@ -402,11 +473,15 @@ const LogSection = ({ meals, view, onView, onMeal, onOpenMeal }) => {
       </div>
     ) : meals.length === 0 ? (
       <div className="card" style={{ padding: 24, textAlign: "center", color: "var(--text-3)" }}>
-        <div className="mono" style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase" }}>No meals logged yet</div>
+        <div className="mono" style={{ fontSize: fs(12), letterSpacing: "0.08em", textTransform: "uppercase" }}>No meals logged yet</div>
       </div>
     ) : (
       <div className="col gap-8">
-        {meals.map((m) => <MealRow key={m.id} meal={m} onClick={() => onMeal(m)}/>)}
+        {meals.map((m) => (
+          <SwipeToDelete key={m.id} label={m.name} onDelete={onDeleteMeal && (() => onDeleteMeal(m))}>
+            <MealRow meal={m} onClick={() => onMeal(m)}/>
+          </SwipeToDelete>
+        ))}
       </div>
     )}
   </div>
@@ -421,12 +496,12 @@ const demoDayData = (data, offset) => {
   return { ...data, meals, consumed: t.kcal, p: Math.round(t.p), c: Math.round(t.c), f: Math.round(t.f) };
 };
 
-const Dashboard = ({ data, layout, onLog, onMeal, view, onView, onOpenMeal }) => {
+const Dashboard = ({ data, layout, onLog, onMeal, view, onView, onOpenMeal, onDeleteMeal }) => {
   const Comp = layout === "split" ? DashSplit : layout === "stacked" ? DashStacked : DashRingFirst;
   const outer = React.useContext(DayContext);
   const [localOffset, setLocalOffset] = React.useState(0);
   const [localView, setLocalView] = React.useState("meals"); // used when no view is passed in (design canvas)
-  const inner = <Comp data={outer ? data : demoDayData(data, localOffset)} onLog={onLog} onMeal={onMeal}
+  const inner = <Comp data={outer ? data : demoDayData(data, localOffset)} onLog={onLog} onMeal={onMeal} onDeleteMeal={onDeleteMeal}
     view={view ?? localView} onView={onView ?? setLocalView} onOpenMeal={onOpenMeal || (() => {})}/>;
   if (outer) return <DaySwipe>{inner}</DaySwipe>;
   // Standalone (design canvas): keep day state here so the arrows/swipe still work
@@ -452,8 +527,8 @@ const MealDetail = ({ slotId, meals, onBack, onEdit, onAdd, onDelete }) => {
           <Icon name="back" size={20}/>
         </button>
         <div style={{ flex: 1 }}>
-          <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>{slot.window}</div>
-          <div style={{ fontSize: 20, fontWeight: 600, letterSpacing: "-0.01em" }}>{slot.label}</div>
+          <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>{slot.window}</div>
+          <div style={{ fontSize: fs(20), fontWeight: 600, letterSpacing: "-0.01em" }}>{slot.label}</div>
         </div>
         <div style={{
           width: 40, height: 40, borderRadius: 11, background: "var(--accent)", color: "var(--accent-ink)",
@@ -467,17 +542,17 @@ const MealDetail = ({ slotId, meals, onBack, onEdit, onAdd, onDelete }) => {
         <div className="card" style={{ padding: "18px 20px" }}>
           <div className="row between" style={{ alignItems: "baseline" }}>
             <div>
-              <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>MEAL TOTAL</div>
+              <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>MEAL TOTAL</div>
               <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: 4 }}>
-                <div className="mono" style={{ fontSize: 38, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1 }}>{totals.kcal}</div>
-                <span className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>kcal</span>
+                <div className="mono" style={{ fontSize: fs(38), fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1 }}>{totals.kcal}</div>
+                <span className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>kcal</span>
               </div>
             </div>
-            <div className="mono" style={{ fontSize: 12, color: "var(--text-3)", textAlign: "right" }}>
+            <div className="mono" style={{ fontSize: fs(12), color: "var(--text-3)", textAlign: "right" }}>
               {items.length} {items.length === 1 ? "item" : "items"}
             </div>
           </div>
-          <div className="row gap-12" style={{ marginTop: 14 }}>
+          <div className="row gap-12 adapt-stack" style={{ marginTop: 14 }}>
             <MiniMacro label="P" value={Math.round(totals.p)} color="var(--m-protein)"/>
             <MiniMacro label="C" value={Math.round(totals.c)} color="var(--m-carbs)"/>
             <MiniMacro label="F" value={Math.round(totals.f)} color="var(--m-fat)"/>
@@ -494,16 +569,20 @@ const MealDetail = ({ slotId, meals, onBack, onEdit, onAdd, onDelete }) => {
       <div style={{ padding: "8px 20px 0" }}>
         <div className="row between" style={{ marginBottom: 12, padding: "0 4px" }}>
           <span className="section-title">Items</span>
-          <span className="mono" style={{ fontSize: 12, color: "var(--text-3)" }}>{items.length}</span>
+          <span className="mono" style={{ fontSize: fs(12), color: "var(--text-3)" }}>{items.length}</span>
         </div>
         {items.length === 0 ? (
           <div className="card" style={{ padding: 28, textAlign: "center" }}>
-            <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text-2)" }}>Nothing logged yet</div>
-            <div style={{ fontSize: 13, color: "var(--text-2)", marginTop: 8 }}>Tap "Add to {slot.label.toLowerCase()}" to start tracking.</div>
+            <div style={{ fontSize: fs(14), fontWeight: 600, color: "var(--text-2)" }}>Nothing logged yet</div>
+            <div style={{ fontSize: fs(13), color: "var(--text-2)", marginTop: 8 }}>Tap "Add to {slot.label.toLowerCase()}" to start tracking.</div>
           </div>
         ) : (
           <div className="col gap-8">
-            {items.map(m => <MealRow key={m.id} meal={m} onClick={() => onEdit(m)}/>)}
+            {items.map(m => (
+              <SwipeToDelete key={m.id} label={m.name} onDelete={onDelete && (() => onDelete(m))}>
+                <MealRow meal={m} onClick={() => onEdit(m)}/>
+              </SwipeToDelete>
+            ))}
           </div>
         )}
       </div>
@@ -515,10 +594,10 @@ const MiniMacro = ({ label, value, color }) => (
   <div style={{ flex: 1, padding: "10px 12px", border: "1px solid var(--border)", borderRadius: 10, background: "var(--card-2)" }}>
     <div className="row gap-6">
       <div style={{ width: 6, height: 6, borderRadius: 2, background: color }}/>
-      <span className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.14em" }}>{label}</span>
+      <span className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.14em" }}>{label}</span>
     </div>
-    <div className="mono" style={{ fontSize: 18, fontWeight: 600, letterSpacing: "-0.02em", marginTop: 4 }}>
-      {value}<span style={{ fontSize: 12, color: "var(--text-3)", marginLeft: 2 }}>g</span>
+    <div className="mono" style={{ fontSize: fs(18), fontWeight: 600, letterSpacing: "-0.02em", marginTop: 4 }}>
+      {value}<span style={{ fontSize: fs(12), color: "var(--text-3)", marginLeft: 2 }}>g</span>
     </div>
   </div>
 );

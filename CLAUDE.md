@@ -23,6 +23,7 @@ npm run build      # production build into dist/
 
 - Capacitor 9 wraps the built web app (`dist/`) as a native iOS app. App ID `app.plateiq` (permanent once published), config in `capacitor.config.json`, Xcode project in `ios/`.
 - `npm run ios` builds and copies the web app into `ios/` (`cap sync ios`). Building/running the iOS app needs a Mac with Xcode or a cloud macOS build service; this machine is Windows.
+- Native plugins: `@capacitor/app`, `haptics`, `text-zoom`, `status-bar` (config in `capacitor.config.json`: dark style, overlays the web view), `action-sheet`. `cap sync ios` lists them in `ios/App/CapApp-SPM/Package.swift` (the CLI needs Node 24+).
 - `ios/App/App/Info.plist` has the camera permission text (barcode scanning), dark status bar, and the `plateiq` URL scheme (`CFBundleURLTypes`) so email links open the app.
 - `main.jsx` adds `html.fullscreen` (inside the app, or a browser ≤ 500px wide) and `html.native` (inside the app). In full-screen mode the phone preview frame, backdrop and "All screens" link are hidden, and the fake status bar becomes safe-area space (`styles.css`).
 - `.env.local` values are baked into the build, so the app talks to the same Supabase project.
@@ -39,7 +40,7 @@ npm run build      # production build into dist/
 - Hooks are called as `React.useState` etc. (kept from the prototype).
 - The Tweaks panel (`tweaks-panel.jsx`) only opens when hosted inside Claude Design's editor; standalone it stays hidden. Its defaults live in `useTweaks({...})` in `app.jsx`.
 - Styling is mostly inline styles, plus a small set of utility classes and CSS variables in `styles.css` (`--accent`, `--card`, `--text-2`, `--m-protein`, …). Dark theme by default, with a light theme via `[data-theme="light"]`.
-- Fonts: Space Grotesk (display) and JetBrains Mono (numbers and labels), from Google Fonts.
+- Fonts: Space Grotesk (display) and JetBrains Mono (numbers and labels), bundled from `@fontsource` packages (`src/fonts.js`), not Google Fonts, so they work offline and nothing is fetched from Google.
 
 ## Files
 
@@ -56,6 +57,9 @@ npm run build      # production build into dist/
 | `units.js` | kg/lb and cm/ft-in conversion and formatting (`fmtWeight`, `toLb`, `lbTo`, `ftInToCm`, …) |
 | `settings.jsx` | Profile and settings. Each row opens an editor sub-screen (`EditScreen`): name, goal type, calories & macros (calories = 4P + 4C + 9F), goal weight, weight, height, activity, body fat, email (`api.changeEmail`: Supabase emails a confirmation link and the address changes only once it's opened; `user.pendingEmail` shows it's waiting), delete account. Body-stat and goal changes offer to recalculate targets with `calcTargets`. Unit helpers `fmtWeight`, `fmtHeight` |
 | `primitives.jsx` | Shared bits: StatusBar, Ring, ProgressBar, TabBar, Ticker, Chip |
+| `native.js` | iPhone touches: `haptic.tap/select/success/warning/error`, `confirmAction` (native action sheet; `window.confirm` in a browser), Dynamic Type (`@capacitor/text-zoom` → `--ts`, `--ts-lg`, `data-text`), tap-the-status-bar-to-scroll-up (`statusTap` from `@capacitor/status-bar`) |
+| `type.js` | `fs(px)`: font size that follows the iPhone text size |
+| `fonts.js` | Bundled font imports |
 | `icons.jsx` | Stroke icon set (`<Icon name="..."/>`) |
 | `tweaks-panel.jsx` | Floating design-tweaks panel (accent colour, theme, layout variants, skip onboarding) |
 | `design-canvas.jsx` | Pan/zoom artboard canvas used by `PlateIQ Canvas.html` |
@@ -81,5 +85,13 @@ npm run build      # production build into dist/
 - Accessible markup even in mockups: real `<button>`s, `aria-label` on icon-only buttons, labels on inputs.
 - Keep numbers in the mono font with uppercase, letter-spaced micro-labels (one or two words). Longer phrases and sentences use the normal display font in sentence case. Use the accent green for the primary action and key figures.
 - Readability (design review, Dec 2026): smallest text is 12px; `--text-3` is #8a8d94 dark / #60636a light so small grey text passes WCAG AA (4.5:1) on cards. Don't go below either.
+- Apple guidelines review (Dec 2026):
+  - Text size: always write font sizes as `fontSize: fs(14)` (never a bare number), and CSS as `calc(14px * var(--ts, 1))`. Text scales from 1× up to 1.8× with the iPhone's Text Size; 24px+ display numbers scale half as much. Preview in a browser with `?ts=1.4`. Boxes holding text use `minHeight`, not `height`.
+  - Layouts adapt at bigger sizes (`data-text="large"` ≥1.2×, `"xlarge"` ≥1.5×) through classes in `styles.css`: `adapt-wrap`, `adapt-grid` / `adapt-grid-2`, `adapt-stack` (xlarge), `adapt-stack-l` (large+), `adapt-row` + `adapt-value` + `adapt-chevron` (value drops under its label), `adapt-clip` (truncated text wraps). Use them on new side-by-side layouts.
+  - Every `<button>` gets a 44×44pt touch area via `button::before` in styles.css, so small-looking buttons are fine. Switches are iOS-size (51×31).
+  - Haptics on choices (select), the + button (tap), saves (success, in `save()` in app.jsx) and failures (error). Destructive actions (delete a food, sign out) go through `confirmAction`.
+  - Swipe left on a food row (dashboard List view, meal detail) reveals Delete (`SwipeToDelete` in dashboard.jsx); rightward swipes still change day.
+  - No zooming: viewport has `maximum-scale=1, user-scalable=no`; the search box is 16px with `type="search"` (keyboard shows Search).
+  - Kelsey declined: Log food as a slide-up sheet, and following the iPhone's light mode (app stays dark-only).
 - Motion: `styles.css` turns animations and transitions off under `prefers-reduced-motion` (iPhone Reduce Motion), and `Ticker` jumps straight to its value. New animations get this for free; JS-driven motion must check it too.
 - Streak badge hides at 0; the greeting falls back to "Hey there." with no name. Weekly fat-loss pace follows the user's units (`shortPace`/`healthyPace` in units.js).
