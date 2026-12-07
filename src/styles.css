@@ -9,7 +9,7 @@
   --border-2: #2d3038;
   --text: #f4f5f7;
   --text-2: #a8aab0;
-  --text-3: #6b6e76;
+  --text-3: #8a8d94;
   --danger: #ff4d4d;
   --warn: #ffb547;
 
@@ -43,7 +43,7 @@
   --border-2: #d3d1c9;
   --text: #0e0f12;
   --text-2: #51545b;
-  --text-3: #8b8e95;
+  --text-3: #60636a;
   --accent-ink: #0a0b0d;
 }
 
@@ -166,7 +166,7 @@ html.native input, html.native textarea { -webkit-user-select: text; user-select
 /* Reusable text */
 .eyebrow {
   font-family: var(--f-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -278,3 +278,14 @@ html.native input, html.native textarea { -webkit-user-select: text; user-select
 @keyframes dayInNext { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
 .day-in-prev { animation: dayInPrev 0.28s cubic-bezier(.2,.8,.2,1) both; }
 .day-in-next { animation: dayInNext 0.28s cubic-bezier(.2,.8,.2,1) both; }
+
+/* iPhone "Reduce Motion" (Settings → Accessibility → Motion): no slides, count-ups, ring draws or looping scanner line */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

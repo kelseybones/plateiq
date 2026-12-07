@@ -1,6 +1,6 @@
 import React from "react";
 import { api, isLocalMode, isoDay } from "./data.js";
-import { weightUnit, lbTo, toLb, cmToFtIn, ftInToCm, healthyPace } from "./units.js";
+import { weightUnit, lbTo, toLb, cmToFtIn, ftInToCm, healthyPace, shortPace } from "./units.js";
 import { Icon } from "./icons.jsx";
 import { StatusBar } from "./primitives.jsx";
 import { PRIVACY_POLICY_URL } from "./links.js";
@@ -23,7 +23,7 @@ const OnboardingShell = ({ step, total, onBack, children }) => (
           }}/>
         ))}
       </div>
-      <div className="mono" style={{ fontSize: 11, color: "var(--text-3)", width: 36, textAlign: "right" }}>
+      <div className="mono" style={{ fontSize: 12, color: "var(--text-3)", width: 36, textAlign: "right" }}>
         {String(step + 1).padStart(2, "0")}/{String(total).padStart(2, "0")}
       </div>
     </div>
@@ -111,7 +111,7 @@ const StepBody = ({ units = "imperial", onUnits, weight, onWeight, height, onHei
         )}
       </div>
 
-      <div className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.14em", margin: "8px 4px 8px" }}>FITNESS LEVEL</div>
+      <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.14em", margin: "8px 4px 8px" }}>FITNESS LEVEL</div>
       <div className="col gap-8" style={{ flex: 1 }}>
         {levels.map(l => (
           <button key={l.id} onClick={() => onLevel(l.id)}
@@ -124,11 +124,11 @@ const StepBody = ({ units = "imperial", onUnits, weight, onWeight, height, onHei
             }}>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 14, fontWeight: 600 }}>{l.title}</div>
-              <div className="mono" style={{ fontSize: 10, color: level === l.id ? "inherit" : "var(--text-3)", opacity: level === l.id ? 0.75 : 1, marginTop: 3, letterSpacing: "0.06em" }}>
+              <div className="mono" style={{ fontSize: 12, color: level === l.id ? "inherit" : "var(--text-3)", opacity: level === l.id ? 0.75 : 1, marginTop: 3, letterSpacing: "0.06em" }}>
                 {l.sub}
               </div>
             </div>
-            <span className="mono" style={{ fontSize: 11, fontWeight: 600, opacity: 0.8 }}>×{l.mult}</span>
+            <span className="mono" style={{ fontSize: 12, fontWeight: 600, opacity: 0.8 }}>×{l.mult}</span>
           </button>
         ))}
       </div>
@@ -150,7 +150,7 @@ const NumField = ({ label, unit, value, onChange, maxLen = 4, decimals = 0 }) =>
   };
   return (
   <div style={{ flex: 1, padding: "14px 16px", background: "var(--card)", border: "1px solid var(--border)", borderRadius: 14 }}>
-    <div className="mono up" style={{ fontSize: 9, color: "var(--text-3)", letterSpacing: "0.16em" }}>{label}</div>
+    <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>{label}</div>
     <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: 6 }}>
       <input value={value} inputMode={decimals ? "decimal" : "numeric"}
         onChange={(e) => onChange(clean(e.target.value))}
@@ -161,7 +161,7 @@ const NumField = ({ label, unit, value, onChange, maxLen = 4, decimals = 0 }) =>
           color: "var(--text)", width: "100%", padding: 0, minWidth: 0,
           caretColor: "var(--accent)",
         }}/>
-      <span className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.14em" }}>{unit}</span>
+      <span className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.14em" }}>{unit}</span>
     </div>
   </div>
   );
@@ -189,7 +189,7 @@ const GoalCard = ({ icon, title, sub, target, active, onClick }) => (
     </div>
     <div style={{ flex: 1 }}>
       <div style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.01em" }}>{title}</div>
-      <div className="mono" style={{ fontSize: 11, opacity: active ? 0.75 : 1, color: active ? "inherit" : "var(--text-3)", marginTop: 4, letterSpacing: "0.04em" }}>
+      <div className="mono" style={{ fontSize: 12, opacity: active ? 0.75 : 1, color: active ? "inherit" : "var(--text-3)", marginTop: 4, letterSpacing: "0.04em" }}>
         {sub}
       </div>
     </div>
@@ -199,11 +199,11 @@ const GoalCard = ({ icon, title, sub, target, active, onClick }) => (
   </button>
 );
 
-const StepGoal = ({ value, onChange, onNext }) => {
+const StepGoal = ({ value, onChange, onNext, units = "imperial" }) => {
   const goals = [
     { id: "muscle", icon: "muscle", title: "Muscle gain", sub: "SURPLUS · +10%",   target: "+250 kcal" },
-    { id: "fat",    icon: "flame",  title: "Fat loss",    sub: "DEFICIT · ~1 LB/WEEK", target: "−500 kcal" },
-    { id: "maint",  icon: "scale",  title: "Maintenance", sub: "RECOMP · TDEE",    target: "±0 kcal" },
+    { id: "fat",    icon: "flame",  title: "Fat loss",    sub: `DEFICIT · ${shortPace(units)}`, target: "−500 kcal" },
+    { id: "maint",  icon: "balance",  title: "Maintenance", sub: "RECOMP · TDEE",    target: "±0 kcal" },
   ];
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "44px 28px 28px" }}>
@@ -256,7 +256,7 @@ const StepTarget = ({ units = "imperial", weight, target, onTarget, onNext }) =>
 
       {timeline && (
         <div className="card fade-up" style={{ padding: "24px 22px", marginTop: 14, textAlign: "center" }}>
-          <div className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.16em" }}>ESTIMATED TIME</div>
+          <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>ESTIMATED TIME</div>
           <div className="mono" style={{ fontSize: 56, fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 1, marginTop: 6, color: "var(--accent)" }}>
             ~{timeline.weeks}<span style={{ fontSize: 18, color: "var(--text-2)", marginLeft: 6, letterSpacing: 0 }}>weeks</span>
           </div>
@@ -323,13 +323,13 @@ function calcTargets({ weightLb, heightCm, level, goal }) {
 }
 
 // "How is this calculated" accordion — walks through calcTargets with the user's numbers
-const CalcAccordion = ({ targets }) => {
+const CalcAccordion = ({ targets, units = "imperial" }) => {
   const [open, setOpen] = React.useState(false);
   const c = targets.calc || {};
   const n = (v) => Math.round(v).toLocaleString();
   const goalLine = {
     muscle: "A little extra on top to help you build muscle.",
-    fat: "About 500 kcal less than you burn, for a steady ~1 lb a week.",
+    fat: `About 500 kcal less than you burn, for a steady ${healthyPace(units)}.`,
     maint: "Matched to what you burn, to hold your weight.",
   }[c.goal] || "Matched to what you burn.";
   const rows = [
@@ -366,7 +366,7 @@ const CalcAccordion = ({ targets }) => {
   );
 };
 
-const StepPlan = ({ targets, onNext, num = 4 }) => (
+const StepPlan = ({ targets, onNext, num = 4, units }) => (
   <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "44px 28px 0" }}>
     <div className="eyebrow" style={{ marginBottom: 14 }}>STEP {String(num).padStart(2, "0")} · YOUR PLAN</div>
     <h2 style={{ fontSize: 32, fontWeight: 600, letterSpacing: "-0.02em", margin: 0, lineHeight: 1.05 }}>
@@ -377,11 +377,11 @@ const StepPlan = ({ targets, onNext, num = 4 }) => (
     </p>
 
     <div className="card" style={{ padding: "26px 22px", textAlign: "center" }}>
-      <div className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.16em" }}>DAILY CALORIES</div>
+      <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>DAILY CALORIES</div>
       <div className="mono" style={{ fontSize: 64, fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 1, marginTop: 6, color: "var(--accent)" }}>
         {targets.calories.toLocaleString()}
       </div>
-      <div className="mono" style={{ fontSize: 11, color: "var(--text-3)", marginTop: 8 }}>
+      <div className="mono" style={{ fontSize: 12, color: "var(--text-3)", marginTop: 8 }}>
         TDEE {targets.tdee.toLocaleString()} kcal · BMR {targets.bmr.toLocaleString()}
       </div>
     </div>
@@ -392,7 +392,7 @@ const StepPlan = ({ targets, onNext, num = 4 }) => (
       <MacroPill label="FAT"     g={targets.fat}     color="var(--m-fat)"/>
     </div>
 
-    <CalcAccordion targets={targets}/>
+    <CalcAccordion targets={targets} units={units}/>
 
     <div style={{ flex: 1 }}/>
 
@@ -413,10 +413,10 @@ const MacroPill = ({ label, g, color }) => (
   <div style={{ flex: 1, padding: "14px 14px", border: "1px solid var(--border)", borderRadius: 14, background: "var(--card)" }}>
     <div className="row gap-6" style={{ alignItems: "center" }}>
       <div style={{ width: 8, height: 8, borderRadius: 2, background: color }}/>
-      <span className="mono up" style={{ fontSize: 9, color: "var(--text-3)", letterSpacing: "0.14em" }}>{label}</span>
+      <span className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.14em" }}>{label}</span>
     </div>
     <div className="mono" style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em", marginTop: 6 }}>
-      {g}<span style={{ fontSize: 11, color: "var(--text-3)", marginLeft: 2 }}>g</span>
+      {g}<span style={{ fontSize: 12, color: "var(--text-3)", marginLeft: 2 }}>g</span>
     </div>
   </div>
 );
@@ -456,8 +456,8 @@ const AuthForm = ({ mode, onBack, onSubmit, onSwitch }) => {
 
   const field = { padding: "14px 16px", background: "var(--card)", border: "1px solid var(--border)", borderRadius: 14 };
   const input = { marginTop: 6, width: "100%", background: "transparent", border: "none", outline: "none", color: "var(--text)", fontSize: 16, fontFamily: "var(--f-display)", padding: 0 };
-  const label = { fontSize: 9, color: "var(--text-2)", letterSpacing: "0.16em" };
-  const note = { fontSize: 11, marginTop: 14, padding: "10px 12px", borderRadius: 10, lineHeight: 1.5 };
+  const label = { fontSize: 12, color: "var(--text-2)", letterSpacing: "0.16em" };
+  const note = { fontSize: 12, marginTop: 14, padding: "10px 12px", borderRadius: 10, lineHeight: 1.5 };
 
   return (
     <div className="phone-body" style={{ display: "flex", flexDirection: "column" }}>
@@ -545,7 +545,7 @@ const NewPasswordForm = ({ email, onSave, onSkip }) => {
 
   const field = { padding: "14px 16px", background: "var(--card)", border: "1px solid var(--border)", borderRadius: 14 };
   const input = { marginTop: 6, width: "100%", background: "transparent", border: "none", outline: "none", color: "var(--text)", fontSize: 16, fontFamily: "var(--f-display)", padding: 0 };
-  const label = { fontSize: 9, color: "var(--text-2)", letterSpacing: "0.16em" };
+  const label = { fontSize: 12, color: "var(--text-2)", letterSpacing: "0.16em" };
 
   return (
     <div className="phone-body" style={{ display: "flex", flexDirection: "column" }}>
@@ -564,7 +564,7 @@ const NewPasswordForm = ({ email, onSave, onSkip }) => {
         </div>
         <span id="np-pass-hint" style={{ fontSize: 12, color: "var(--text-3)", marginTop: 10 }}>At least 8 characters</span>
         {error && (
-          <div role="alert" style={{ fontSize: 11, marginTop: 14, padding: "10px 12px", borderRadius: 10, lineHeight: 1.5, color: "var(--danger)", border: "1px solid var(--danger)" }}>{error}</div>
+          <div role="alert" style={{ fontSize: 12, marginTop: 14, padding: "10px 12px", borderRadius: 10, lineHeight: 1.5, color: "var(--danger)", border: "1px solid var(--danger)" }}>{error}</div>
         )}
         <div style={{ flex: 1, minHeight: 20 }}/>
         <button type="submit" className="btn btn-primary btn-block" disabled={!valid || loading} style={{ opacity: valid ? 1 : 0.4 }}>
@@ -639,9 +639,9 @@ const Onboarding = ({ needsProfile = false, onProfileCreated }) => {
     <StepBody key="1" units={units} onUnits={switchUnits} weight={weight} onWeight={setWeight}
               height={height} onHeight={setHeight} ft={ft} onFt={setFt} inch={inch} onInch={setInch}
               level={level} onLevel={setLevel} onNext={next}/>,
-    <StepGoal key="2" value={goal} onChange={setGoal} onNext={next}/>,
+    <StepGoal key="2" value={goal} onChange={setGoal} onNext={next} units={units}/>,
     ...(isFat ? [<StepTarget key="3t" units={units} weight={weight} target={target} onTarget={setTarget} onNext={next}/>] : []),
-    <StepPlan key="3" targets={targets} num={4 + n} onNext={finishPlan}/>,
+    <StepPlan key="3" targets={targets} num={4 + n} onNext={finishPlan} units={units}/>,
   ];
 
   if (screen !== "steps") {

@@ -231,7 +231,7 @@ const App = () => {
         position: "fixed", top: 16, right: 16, zIndex: 50,
         padding: "10px 14px", borderRadius: 999,
         background: "var(--card)", border: "1px solid var(--border)",
-        color: "var(--text)", fontFamily: "var(--f-mono)", fontSize: 11,
+        color: "var(--text)", fontFamily: "var(--f-mono)", fontSize: 12,
         letterSpacing: "0.12em", textTransform: "uppercase", textDecoration: "none",
         display: "flex", alignItems: "center", gap: 8,
       }}>
@@ -316,7 +316,7 @@ const App = () => {
 
 const Loading = () => (
   <div role="status" aria-label="Loading" style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", height: "100%" }}>
-    <div className="mono up" style={{ fontSize: 11, color: "var(--text-3)", letterSpacing: "0.16em" }}>Loading…</div>
+    <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>Loading…</div>
   </div>
 );
 

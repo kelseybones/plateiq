@@ -117,7 +117,7 @@ const Progress = ({ profile, mealsByDay = {}, onUpdate }) => {
   return (
     <div style={{ padding: "0 0 110px" }}>
       <div style={{ padding: "10px 24px 14px" }}>
-        <div className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.16em" }}>PERFORMANCE · TRENDS</div>
+        <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>PERFORMANCE · TRENDS</div>
         <h1 style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.02em", margin: "6px 0 0", lineHeight: 1.1 }}>Progress</h1>
       </div>
 
@@ -158,14 +158,14 @@ const Highlights = ({ stats, streak }) => {
 const KpiCard = ({ label, big, unit, sub, icon, highlight }) => (
   <div className="card" style={{ padding: "16px 16px", position: "relative" }}>
     <div className="row between">
-      <span className="mono up" style={{ fontSize: 9, color: "var(--text-3)", letterSpacing: "0.14em" }}>{label}</span>
+      <span className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.14em" }}>{label}</span>
       <Icon name={icon} size={14}/>
     </div>
-    <div style={{ display: "flex", alignItems: "baseline", gap: 4, marginTop: 10 }}>
-      <span className="mono" style={{ fontSize: 30, fontWeight: 600, letterSpacing: "-0.03em", color: highlight ? "var(--accent)" : "var(--text)" }}>{big}</span>
-      <span className="mono" style={{ fontSize: 11, color: "var(--text-3)" }}>{unit}</span>
+    <div style={{ display: "flex", alignItems: "baseline", gap: 3, marginTop: 10 }}>
+      <span className="mono" style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.03em", color: highlight ? "var(--accent)" : "var(--text)" }}>{big}</span>
+      <span className="mono" style={{ fontSize: 12, color: "var(--text-3)", whiteSpace: "nowrap", letterSpacing: "-0.03em" }}>{unit}</span>
     </div>
-    <div className="mono" style={{ fontSize: 10.5, color: "var(--text-3)", marginTop: 4, letterSpacing: "0.04em" }}>{sub}</div>
+    <div style={{ fontSize: 13, color: "var(--text-3)", marginTop: 4, lineHeight: 1.35 }}>{sub}</div>
   </div>
 );
 
@@ -189,13 +189,13 @@ const CaloriesCard = ({ stats, profile }) => {
       <div className="card" style={{ padding: "18px 18px 14px" }}>
         <div className="row between" style={{ marginBottom: 14, alignItems: "center" }}>
           <div>
-            <div className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.14em" }}>
+            <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.14em" }}>
               {({ kcal: "AVERAGE CALORIES", protein: "AVERAGE PROTEIN (G)", carbs: "AVERAGE CARBS (G)", fat: "AVERAGE FAT (G)" })[metric]}
             </div>
             <div className="mono" style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.03em", marginTop: 4 }}>
               {avg == null ? "—" : avg.toLocaleString()}
             </div>
-            <div className="mono" style={{ fontSize: 10.5, color: "var(--text-3)", marginTop: 2, letterSpacing: "0.04em" }}>
+            <div className="mono" style={{ fontSize: 12, color: "var(--text-3)", marginTop: 2, letterSpacing: "0.04em" }}>
               {logged.length ? `Across ${logged.length} logged ${logged.length === 1 ? "day" : "days"}` : "Nothing logged yet"}
             </div>
           </div>
@@ -209,9 +209,10 @@ const CaloriesCard = ({ stats, profile }) => {
         <BarChart series={series} max={max} goal={goal} firstDay={days[0].day} unit={unit}
           label={`${METRICS.find(m => m[0] === metric)[1]} per day for the last ${days.length} days. Average ${avg ?? "none"}${unit}, goal ${goal}${unit}.`}/>
 
-        <div className="row gap-6" style={{ marginTop: 14, flexWrap: "wrap" }}>
+        <div className="row gap-6" style={{ marginTop: 14 }}>
           {METRICS.map(([id, label]) => (
-            <Chip key={id} active={metric === id} onClick={() => setMetric(id)}>{label}</Chip>
+            <Chip key={id} active={metric === id} onClick={() => setMetric(id)}
+              style={{ flex: id === "kcal" ? "1.4 1 0" : "1 1 0", minWidth: 0, padding: "0 6px", letterSpacing: "0.02em" }}>{label}</Chip>
           ))}
         </div>
       </div>
@@ -237,9 +238,9 @@ const BarChart = ({ series, max, goal, firstDay, unit, label }) => {
         })}
       </svg>
       <div className="row between" style={{ padding: "8px 0 0", color: "var(--text-3)" }}>
-        <span className="mono" style={{ fontSize: 10 }}>{shortDate(firstDay).toUpperCase()}</span>
-        <span className="mono" style={{ fontSize: 10 }}>GOAL <span style={{ color: "var(--text)" }}>{goal.toLocaleString()}{unit}</span></span>
-        <span className="mono" style={{ fontSize: 10 }}>TODAY</span>
+        <span className="mono" style={{ fontSize: 12 }}>{shortDate(firstDay).toUpperCase()}</span>
+        <span className="mono" style={{ fontSize: 12 }}>GOAL <span style={{ color: "var(--text)" }}>{goal.toLocaleString()}{unit}</span></span>
+        <span className="mono" style={{ fontSize: 12 }}>TODAY</span>
       </div>
     </div>
   );
@@ -291,7 +292,7 @@ const Achievements = ({ stats, profile }) => {
     <div style={{ padding: "0 20px 16px" }}>
       <div className="row between" style={{ padding: "0 4px 10px" }}>
         <span className="section-title">Achievements</span>
-        <span className="mono" style={{ fontSize: 11, color: "var(--text-3)" }}>{earned.length} OF {all.length}</span>
+        <span className="mono" style={{ fontSize: 12, color: "var(--text-3)" }}>{earned.length} OF {all.length}</span>
       </div>
       <div className="card" style={{ padding: "4px 18px" }}>
         {shown.map((a, i) => (
@@ -318,14 +319,14 @@ const Achievement = ({ icon, title, sub, date, earned, progress, last }) => (
     </div>
     <div style={{ flex: 1 }}>
       <div style={{ fontSize: 14, fontWeight: 600, color: earned ? "var(--text)" : "var(--text-2)" }}>{title}</div>
-      <div className="mono" style={{ fontSize: 11, color: "var(--text-3)", marginTop: 2 }}>{sub}</div>
+      <div style={{ fontSize: 13, color: "var(--text-3)", marginTop: 2, lineHeight: 1.35 }}>{sub}</div>
       {progress != null && (
         <div style={{ marginTop: 8, maxWidth: 180 }}>
           <ProgressBar value={progress * 100} goal={100} accent="var(--text-2)" height={4}/>
         </div>
       )}
     </div>
-    {date && <span className="mono" style={{ fontSize: 10.5, color: "var(--text-3)", letterSpacing: "0.04em" }}>{date}</span>}
+    {date && <span className="mono" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.04em" }}>{date}</span>}
   </div>
 );
 
@@ -357,7 +358,7 @@ const ThisWeek = ({ stats }) => {
 
 const WeeklyRow = ({ label, kcal, pct, today, future, last }) => (
   <div style={{ padding: "12px 0", borderBottom: last ? "none" : "1px solid var(--border)", display: "flex", alignItems: "center", gap: 14 }}>
-    <span className="mono up" style={{ fontSize: 11, color: today ? "var(--accent)" : "var(--text-3)", letterSpacing: "0.12em", width: 36 }}>{label}</span>
+    <span className="mono up" style={{ fontSize: 12, color: today ? "var(--accent)" : "var(--text-3)", letterSpacing: "0.12em", width: 36 }}>{label}</span>
     <div style={{ flex: 1 }}>
       {kcal == null ? (
         <div style={{ height: 4, background: "var(--border)", borderRadius: 2 }}/>
@@ -397,7 +398,7 @@ const SectionEditor = ({ sections, onMove, onToggle }) => (
             </div>
             <div style={{ flex: 1, opacity: x.visible ? 1 : 0.5 }}>
               <div style={{ fontSize: 14, fontWeight: 600 }}>{meta.title}</div>
-              <div className="mono" style={{ fontSize: 11, color: "var(--text-2)", marginTop: 2 }}>{meta.sub}</div>
+              <div style={{ fontSize: 13, color: "var(--text-2)", marginTop: 2 }}>{meta.sub}</div>
             </div>
             <button type="button" role="switch" aria-checked={x.visible} aria-label={`Show ${meta.title}`} onClick={() => onToggle(x.id)}
               style={{
@@ -429,7 +430,7 @@ const WeightCard = ({ profile, units, onLogWeight }) => {
   const header = (
     <div className="row between" style={{ marginBottom: 14, alignItems: "flex-start" }}>
       <div>
-        <div className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.14em" }}>WEIGHT</div>
+        <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.14em" }}>WEIGHT</div>
         <div className="row gap-8" style={{ alignItems: "baseline", marginTop: 4 }}>
           <span className="mono" style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.03em" }}>{latest ? lbTo(latest, units).toFixed(1) : "—"}</span>
           <span className="mono" style={{ fontSize: 12, color: "var(--text-2)" }}>{u}</span>
@@ -438,7 +439,7 @@ const WeightCard = ({ profile, units, onLogWeight }) => {
       </div>
       {onLogWeight && (
         <button type="button" onClick={onLogWeight} className="mono"
-          style={{ fontSize: 11, color: "var(--accent)", letterSpacing: "0.08em", textTransform: "uppercase", fontWeight: 600, padding: "6px 2px", display: "flex", alignItems: "center", gap: 4 }}>
+          style={{ fontSize: 12, color: "var(--accent)", letterSpacing: "0.08em", textTransform: "uppercase", fontWeight: 600, padding: "6px 2px", display: "flex", alignItems: "center", gap: 4 }}>
           <Icon name="plus" size={14} stroke={2}/> Log weight
         </button>
       )}
@@ -514,9 +515,9 @@ const WeightChart = ({ points, units, goalLb, range }) => {
         <path d={line} fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>
       </svg>
       <div className="row between" style={{ padding: "8px 0 0", color: "var(--text-3)" }}>
-        <span className="mono" style={{ fontSize: 10 }}>{shortDate(points[0].day).toUpperCase()}</span>
-        <span className="mono" style={{ fontSize: 10 }}>{goal != null ? <>GOAL <span style={{ color: "var(--text)" }}>{goal} {u}</span></> : null}</span>
-        <span className="mono" style={{ fontSize: 10 }}>{relDay(points[points.length - 1].day).toUpperCase()}</span>
+        <span className="mono" style={{ fontSize: 12 }}>{shortDate(points[0].day).toUpperCase()}</span>
+        <span className="mono" style={{ fontSize: 12 }}>{goal != null ? <>GOAL <span style={{ color: "var(--text)" }}>{goal} {u}</span></> : null}</span>
+        <span className="mono" style={{ fontSize: 12 }}>{relDay(points[points.length - 1].day).toUpperCase()}</span>
       </div>
     </>
   );

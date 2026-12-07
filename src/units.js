@@ -24,5 +24,6 @@ const fmtHeight = (cm, units) => {
 
 // The healthy fat-loss pace, in words
 const healthyPace = (units) => (units === "metric" ? "about 0.5 kg a week" : "about 1 lb a week");
+const shortPace = (units) => (units === "metric" ? "~0.5 KG/WEEK" : "~1 LB/WEEK");
 
-export { LB_PER_KG, weightUnit, lbTo, toLb, toDisplayWeight, fromDisplayWeight, fmtWeight, cmToFtIn, ftInToCm, fmtHeight, healthyPace };
+export { LB_PER_KG, weightUnit, lbTo, toLb, toDisplayWeight, fromDisplayWeight, fmtWeight, cmToFtIn, ftInToCm, fmtHeight, healthyPace, shortPace };

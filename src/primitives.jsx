@@ -110,6 +110,8 @@ const Ticker = ({ value, duration = 900, format = (v) => Math.round(v).toLocaleS
   const fromRef = React.useRef(0);
 
   React.useEffect(() => {
+    // Reduce Motion on: show the final number straight away
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { setV(value); return; }
     fromRef.current = v;
     startRef.current = null;
     let raf;
@@ -129,7 +131,7 @@ const Ticker = ({ value, duration = 900, format = (v) => Math.round(v).toLocaleS
 };
 
 // Pill/Chip
-const Chip = ({ children, active = false, onClick }) => (
+const Chip = ({ children, active = false, onClick, style }) => (
   <button
     onClick={onClick}
     style={{
@@ -145,6 +147,7 @@ const Chip = ({ children, active = false, onClick }) => (
       letterSpacing: "0.04em",
       textTransform: "uppercase",
       transition: "all 0.15s",
+      ...style,
     }}
   >{children}</button>
 );

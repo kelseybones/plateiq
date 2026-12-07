@@ -34,9 +34,11 @@ const Icon = ({ name, size = 22, stroke = 1.75, ...rest }) => {
     case "bolt":
       return <svg {...props}><path d="M13 3 4 14h7l-1 7 9-11h-7z"/></svg>;
     case "muscle":
-      return <svg {...props}><path d="M3 12c2-3 5-3 7-1 1.5 1.5 4 2 7 0 2 1 3 3 3 6"/><path d="M5 16c2 1 4 1 6 0"/></svg>;
-    case "scale":
-      return <svg {...props}><path d="M4 6h16l-2 14H6z"/><path d="M9 6V4h6v2"/></svg>;
+      return <svg {...props}><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>;
+    case "scale": // bathroom scale (weight)
+      return <svg {...props}><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 10a3.5 3.5 0 0 1 7 0"/><path d="m12 10 1.5-1.5"/></svg>;
+    case "balance": // balance scale (maintenance)
+      return <svg {...props}><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7 2.5 13a2.5 2.5 0 0 0 5 0z"/><path d="M19 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/></svg>;
     case "leaf":
       return <svg {...props}><path d="M5 19c4-9 9-13 16-14-1 7-5 12-14 16"/><path d="M5 19c2-2 5-3 8-3"/></svg>;
     case "check":

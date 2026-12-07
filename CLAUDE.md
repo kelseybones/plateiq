@@ -79,4 +79,7 @@ npm run build      # production build into dist/
 ## Conventions
 
 - Accessible markup even in mockups: real `<button>`s, `aria-label` on icon-only buttons, labels on inputs.
-- Keep numbers in the mono font with uppercase, letter-spaced micro-labels. Use the accent green for the primary action and key figures.
+- Keep numbers in the mono font with uppercase, letter-spaced micro-labels (one or two words). Longer phrases and sentences use the normal display font in sentence case. Use the accent green for the primary action and key figures.
+- Readability (design review, Dec 2026): smallest text is 12px; `--text-3` is #8a8d94 dark / #60636a light so small grey text passes WCAG AA (4.5:1) on cards. Don't go below either.
+- Motion: `styles.css` turns animations and transitions off under `prefers-reduced-motion` (iPhone Reduce Motion), and `Ticker` jumps straight to its value. New animations get this for free; JS-driven motion must check it too.
+- Streak badge hides at 0; the greeting falls back to "Hey there." with no name. Weekly fat-loss pace follows the user's units (`shortPace`/`healthyPace` in units.js).

@@ -115,7 +115,7 @@ const FoodLog = ({ onClose, onAdd, onUpdate, onDelete, mealSlot, setMealSlot, ed
 
       {q.trim().length < 2 && (
         <>
-          <SectionTitle title="Recents & frequent" right={<span className="mono" style={{ fontSize: 11, color: "var(--text-3)" }}>{recent.length}</span>}/>
+          <SectionTitle title="Recents & frequent" right={<span className="mono" style={{ fontSize: 12, color: "var(--text-3)" }}>{recent.length}</span>}/>
           <div className="col gap-6" style={{ padding: "0 20px 18px" }}>
             {recent.length === 0 ? (
               <EmptyNote>Foods you log will show up here. Search above to find your first one.</EmptyNote>
@@ -135,7 +135,7 @@ const EmptyNote = ({ children }) => (
 
 const SearchResults = ({ q, search, onPick }) => {
   const { status, everyday, packaged, errors } = search;
-  const count = (n) => <span className="mono" style={{ fontSize: 11, color: "var(--text-3)" }}>{n}</span>;
+  const count = (n) => <span className="mono" style={{ fontSize: 12, color: "var(--text-3)" }}>{n}</span>;
   if (status === "loading" || status === "idle") {
     return (
       <div role="status" className="mono" style={{ padding: "24px 24px", textAlign: "center", fontSize: 12, color: "var(--text-3)", letterSpacing: "0.08em" }}>
@@ -171,8 +171,8 @@ const SearchResults = ({ q, search, onPick }) => {
           </div>
         </>
       )}
-      <div className="mono" style={{ padding: "0 24px 8px", fontSize: 9.5, color: "var(--text-3)", letterSpacing: "0.06em", textAlign: "center" }}>
-        DATA: USDA FOODDATA CENTRAL · OPEN FOOD FACTS
+      <div style={{ padding: "0 24px 8px", fontSize: 12, color: "var(--text-3)", textAlign: "center" }}>
+        Data from USDA FoodData Central and Open Food Facts
       </div>
     </>
   );
@@ -187,7 +187,7 @@ const QuickAction = ({ icon, label, sub, onClick }) => (
     <Icon name={icon} size={18}/>
     <div>
       <div style={{ fontSize: 13, fontWeight: 600 }}>{label}</div>
-      <div className="mono" style={{ fontSize: 10, color: "var(--text-3)", marginTop: 2 }}>{sub}</div>
+      <div className="mono" style={{ fontSize: 12, color: "var(--text-3)", marginTop: 2 }}>{sub}</div>
     </div>
   </button>
 );
@@ -213,13 +213,13 @@ const FoodRow = ({ food, onClick }) => (
       {food.brand && !["Generic", "Custom"].includes(food.brand) && (
         <div style={{ fontSize: 12, color: "var(--text-2)", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{food.brand}</div>
       )}
-      <div className="mono" style={{ fontSize: 10.5, color: "var(--text-3)", marginTop: 3, letterSpacing: "0.04em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+      <div className="mono" style={{ fontSize: 12, color: "var(--text-3)", marginTop: 3, letterSpacing: "0.04em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
         {String(food.servingLabel || `${food.servingG}${food.unit || "g"}`).toUpperCase()} · P {food.p}g · C {food.c}g · F {food.f}g
       </div>
     </div>
     <div className="col" style={{ alignItems: "flex-end" }}>
       <div className="mono" style={{ fontSize: 14, fontWeight: 600 }}>{food.kcal}</div>
-      <div className="mono" style={{ fontSize: 9, color: "var(--text-3)" }}>kcal</div>
+      <div className="mono" style={{ fontSize: 12, color: "var(--text-3)" }}>kcal</div>
     </div>
   </button>
 );
@@ -257,11 +257,11 @@ const FoodDetail = ({ food, entry, mealSlot, onBack, onLog, onDelete }) => {
           <Icon name="back" size={20}/>
         </button>
         <div style={{ fontSize: 16, fontWeight: 600, flex: 1 }}>{editing ? "Edit entry" : "Add entry"}</div>
-        <span className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.14em" }}>{mealSlot}</span>
+        <span className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.14em" }}>{mealSlot}</span>
       </div>
 
       <div style={{ padding: "8px 24px 24px" }}>
-        <div className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.16em" }}>{String(food.brand || "").toUpperCase()}</div>
+        <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>{String(food.brand || "").toUpperCase()}</div>
         <h2 style={{ fontSize: 26, fontWeight: 600, letterSpacing: "-0.02em", margin: "6px 0 14px", lineHeight: 1.1 }}>{food.name}</h2>
 
         {/* Grams input + total kcal */}
@@ -269,9 +269,9 @@ const FoodDetail = ({ food, entry, mealSlot, onBack, onLog, onDelete }) => {
           <div className="row between" style={{ alignItems: "flex-start" }}>
             <div style={{ flex: 1 }}>
               <div className="row between" style={{ alignItems: "center" }}>
-                <label htmlFor="amount-input" className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.16em" }}>AMOUNT</label>
+                <label htmlFor="amount-input" className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>AMOUNT</label>
                 <span className="mono" aria-label={unit === "ml" ? "Measured in millilitres" : "Measured in grams"}
-                  style={{ fontSize: 11, fontWeight: 600, color: "var(--text)", padding: "3px 9px", borderRadius: 6, background: "var(--card-2)", border: "1px solid var(--border-2)" }}>
+                  style={{ fontSize: 12, fontWeight: 600, color: "var(--text)", padding: "3px 9px", borderRadius: 6, background: "var(--card-2)", border: "1px solid var(--border-2)" }}>
                   {unit}
                 </span>
               </div>
@@ -296,7 +296,7 @@ const FoodDetail = ({ food, entry, mealSlot, onBack, onLog, onDelete }) => {
                   }}/>
                 <span aria-hidden="true" style={{ color: "var(--text-2)", alignSelf: "center", display: "flex" }}><Icon name="edit" size={14}/></span>
               </div>
-              <div className="mono" style={{ fontSize: 10, color: "var(--text-2)", marginTop: 6, letterSpacing: "0.04em" }}>
+              <div className="mono" style={{ fontSize: 12, color: "var(--text-2)", marginTop: 6, letterSpacing: "0.04em" }}>
                 1 SERVING = {food.servingG}{unit} · {food.servingLabel.toUpperCase()}
               </div>
             </div>
@@ -312,7 +312,7 @@ const FoodDetail = ({ food, entry, mealSlot, onBack, onLog, onDelete }) => {
                     background: g === val ? "var(--text)" : "transparent",
                     color: g === val ? "var(--shell)" : "var(--text-2)",
                     border: `1px solid ${g === val ? "var(--text)" : "var(--border-2)"}`,
-                    fontFamily: "var(--f-mono)", fontSize: 11, fontWeight: 500,
+                    fontFamily: "var(--f-mono)", fontSize: 12, fontWeight: 500,
                   }}>{val}{unit}</button>
               );
             })}
@@ -322,14 +322,14 @@ const FoodDetail = ({ food, entry, mealSlot, onBack, onLog, onDelete }) => {
                 background: isCustom ? "var(--text)" : "transparent",
                 color: isCustom ? "var(--shell)" : "var(--text-2)",
                 border: isCustom ? "1px solid var(--text)" : "1px dashed var(--border-2)",
-                fontFamily: "var(--f-mono)", fontSize: 11, fontWeight: 500,
+                fontFamily: "var(--f-mono)", fontSize: 12, fontWeight: 500,
               }}>{isCustom ? "Custom" : "Custom…"}</button>
           </div>
         </div>
 
         <div className="row between" style={{ padding: "16px 4px 8px" }}>
           <span className="section-title">Nutrition</span>
-          <span className="mono" style={{ fontSize: 11, color: "var(--text-3)" }}>per {g}{unit}</span>
+          <span className="mono" style={{ fontSize: 12, color: "var(--text-3)" }}>per {g}{unit}</span>
         </div>
         <div className="card" style={{ padding: "18px 20px" }}>
           <div className="row between" style={{ padding: "4px 0 12px", alignItems: "baseline" }}>
@@ -403,11 +403,11 @@ const CustomFood = ({ onBack, onSave, mealSlot }) => {
           <Icon name="back" size={20}/>
         </button>
         <div style={{ fontSize: 16, fontWeight: 600, flex: 1 }}>Custom food</div>
-        <span className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.14em" }}>{mealSlot}</span>
+        <span className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.14em" }}>{mealSlot}</span>
       </div>
       <div style={{ padding: "8px 24px 24px" }}>
         <div className="card" style={{ padding: "16px 18px", marginBottom: 12 }}>
-          <div className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.16em" }}>NAME</div>
+          <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>NAME</div>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Homemade chicken curry"
             style={{ marginTop: 6, fontSize: 18, fontWeight: 500, background: "transparent", border: "none", outline: "none", color: "var(--text)", width: "100%", fontFamily: "var(--f-display)" }}/>
         </div>
@@ -438,14 +438,14 @@ const CustomFood = ({ onBack, onSave, mealSlot }) => {
 
 const CustomNum = ({ label, unit, value, onChange, small }) => (
   <div style={{ flex: 1, padding: "12px 14px", background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12 }}>
-    <div className="mono up" style={{ fontSize: 9, color: "var(--text-3)", letterSpacing: "0.16em" }}>{label}</div>
+    <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>{label}</div>
     <div style={{ display: "flex", alignItems: "baseline", gap: 4, marginTop: 4 }}>
       <input value={value} inputMode="decimal"
         onChange={(e) => onChange(e.target.value.replace(/[^\d.]/g, "").slice(0, 5))}
         placeholder="0"
         className="mono"
         style={{ fontSize: small ? 20 : 24, fontWeight: 600, letterSpacing: "-0.03em", background: "transparent", border: "none", outline: "none", color: "var(--text)", width: "100%", padding: 0, minWidth: 0, caretColor: "var(--accent)" }}/>
-      <span className="mono up" style={{ fontSize: 9, color: "var(--text-3)", letterSpacing: "0.12em" }}>{unit}</span>
+      <span className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.12em" }}>{unit}</span>
     </div>
   </div>
 );
@@ -462,20 +462,20 @@ const QuickAdd = ({ onBack, onSave, mealSlot }) => {
           <Icon name="back" size={20}/>
         </button>
         <div style={{ fontSize: 16, fontWeight: 600, flex: 1 }}>Quick add</div>
-        <span className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.14em" }}>{mealSlot}</span>
+        <span className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.14em" }}>{mealSlot}</span>
       </div>
       <div style={{ padding: "8px 24px 24px" }}>
         <div className="card" style={{ padding: "26px 22px", textAlign: "center" }}>
-          <div className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.16em" }}>CALORIES</div>
+          <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>CALORIES</div>
           <input value={kcal} inputMode="numeric"
             onChange={(e) => setKcal(e.target.value.replace(/\D/g, "").slice(0, 5))}
             placeholder="0"
             className="mono"
             style={{ marginTop: 8, fontSize: 72, fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 1, background: "transparent", border: "none", outline: "none", color: "var(--accent)", width: "100%", textAlign: "center", caretColor: "var(--accent)" }}/>
-          <div className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.16em", marginTop: 8 }}>KCAL</div>
+          <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em", marginTop: 8 }}>KCAL</div>
         </div>
         <div className="card" style={{ padding: "14px 18px", marginTop: 12 }}>
-          <div className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.16em" }}>LABEL <span style={{ opacity: 0.6 }}>· OPTIONAL</span></div>
+          <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>LABEL <span style={{ opacity: 0.6 }}>· OPTIONAL</span></div>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Coffee, snack..."
             style={{ marginTop: 4, fontSize: 16, fontWeight: 500, background: "transparent", border: "none", outline: "none", color: "var(--text)", width: "100%", fontFamily: "var(--f-display)" }}/>
         </div>
@@ -500,7 +500,7 @@ const MacroLine = ({ label, value, unit, color, muted }) => (
       <span style={{ fontSize: 14, color: muted ? "var(--text-3)" : "var(--text)", fontWeight: 500 }}>{label}</span>
     </div>
     <span className="mono" style={{ fontSize: 16, fontWeight: 600, color: muted ? "var(--text-2)" : "var(--text)" }}>
-      {value}<span style={{ fontSize: 11, color: "var(--text-3)", marginLeft: 3 }}>{unit}</span>
+      {value}<span style={{ fontSize: 12, color: "var(--text-3)", marginLeft: 3 }}>{unit}</span>
     </span>
   </div>
 );
@@ -575,7 +575,7 @@ const Scanner = ({ onClose, onPick, onCustom }) => {
     <div className="phone-body" style={{ background: "#000", color: "#fff", display: "flex", flexDirection: "column" }}>
       <div style={{ padding: "10px 20px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <button type="button" aria-label="Close scanner" onClick={onClose} style={{ color: "#fff" }}><Icon name="close" size={22}/></button>
-        <div className="mono up" style={{ fontSize: 11, letterSpacing: "0.14em" }}>SCAN BARCODE</div>
+        <div className="mono up" style={{ fontSize: 12, letterSpacing: "0.14em" }}>SCAN BARCODE</div>
         <div style={{ width: 22 }}/>
       </div>
       <div style={{ flex: 1, position: "relative", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", minHeight: 260 }}>
