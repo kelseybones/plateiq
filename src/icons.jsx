@@ -73,6 +73,8 @@ const Icon = ({ name, size = 22, stroke = 1.75, ...rest }) => {
       return <svg {...props}><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></svg>;
     case "edit":
       return <svg {...props}><path d="M4 20h4l10-10-4-4L4 16z"/><path d="m14 6 4 4"/></svg>;
+    case "mail":
+      return <svg {...props}><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>;
     case "logout":
       return <svg {...props}><path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h10"/></svg>;
     case "trash":

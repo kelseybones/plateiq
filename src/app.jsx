@@ -33,6 +33,7 @@ const fullProfile = (profile, user, streak) => {
     firstName: parts[0],
     initials: parts.slice(0, 2).map(s => s[0]?.toUpperCase() || "").join(""),
     email: user.email,
+    pendingEmail: user.pendingEmail,
     since: new Date(user.createdAt || Date.now()).toLocaleDateString("en-GB", { month: "short", year: "numeric" }),
     streak,
   };
@@ -185,6 +186,16 @@ const App = () => {
     setProfile(next);
   }, "Couldn't save your profile");
 
+  // Resolves { needsConfirmation } once requested, or null if it failed
+  const handleChangeEmail = async (email) => {
+    let result = null;
+    await save(async () => {
+      result = await api.changeEmail(email);
+      setUser(result.user);
+    }, "Couldn't change your email");
+    return result;
+  };
+
   const resetNav = () => { setTab("home"); setRoute({ name: "home" }); setDayOffset(0); setLogView("meals"); };
 
   const handleSignOut = async () => {
@@ -301,7 +312,7 @@ const App = () => {
                 {tab === "log" && <FoodLogStub onLog={() => openLog()}/>}
                 {tab === "macros" && <MacroBreakdown data={data} variant={tw.macroChart} mealsByDay={mealsByDay} profile={me}/>}
                 {tab === "progress" && <Progress profile={me} mealsByDay={mealsByDay} onUpdate={handleUpdateProfile}/>}
-                {tab === "profile" && <Settings data={me} onUpdate={handleUpdateProfile} onSignOut={handleSignOut} onDeleteAccount={handleDeleteAccount}/>}
+                {tab === "profile" && <Settings data={me} onUpdate={handleUpdateProfile} onSignOut={handleSignOut} onDeleteAccount={handleDeleteAccount} onChangeEmail={handleChangeEmail}/>}
               </div>
             )}
             {showTabbar && (

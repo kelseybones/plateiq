@@ -54,7 +54,7 @@ npm run build      # production build into dist/
 | `macros.jsx` | Macro breakdown (Radial is the chosen variant) |
 | `progress.jsx` | Progress, all computed from `mealsByDay` and `profile.weightLog` (`buildStats`): highlights, average calories/macros chart, weight line chart with "Log weight" (`WeighIn`), achievements (streaks, protein, on-target, first weigh-in), this week (Mon–Sun). "Edit sections" reorders/hides sections, saved as `profile.progressLayout` |
 | `units.js` | kg/lb and cm/ft-in conversion and formatting (`fmtWeight`, `toLb`, `lbTo`, `ftInToCm`, …) |
-| `settings.jsx` | Profile and settings. Each row opens an editor sub-screen (`EditScreen`): name, goal type, calories & macros (calories = 4P + 4C + 9F), goal weight, weight, height, activity, body fat, delete account. Body-stat and goal changes offer to recalculate targets with `calcTargets`. Unit helpers `fmtWeight`, `fmtHeight` |
+| `settings.jsx` | Profile and settings. Each row opens an editor sub-screen (`EditScreen`): name, goal type, calories & macros (calories = 4P + 4C + 9F), goal weight, weight, height, activity, body fat, email (`api.changeEmail`: Supabase emails a confirmation link and the address changes only once it's opened; `user.pendingEmail` shows it's waiting), delete account. Body-stat and goal changes offer to recalculate targets with `calcTargets`. Unit helpers `fmtWeight`, `fmtHeight` |
 | `primitives.jsx` | Shared bits: StatusBar, Ring, ProgressBar, TabBar, Ticker, Chip |
 | `icons.jsx` | Stroke icon set (`<Icon name="..."/>`) |
 | `tweaks-panel.jsx` | Floating design-tweaks panel (accent colour, theme, layout variants, skip onboarding) |

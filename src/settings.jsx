@@ -24,7 +24,7 @@ const recommended = (p) => {
 };
 const macroKcal = (p, c, f) => Math.round((+p || 0) * 4 + (+c || 0) * 4 + (+f || 0) * 9);
 
-const Settings = ({ data, onUpdate, onSignOut, onDeleteAccount }) => {
+const Settings = ({ data, onUpdate, onSignOut, onDeleteAccount, onChangeEmail }) => {
   const [edit, setEdit] = React.useState(null);
   const units = data.units || "imperial";
   const close = () => setEdit(null);
@@ -40,6 +40,7 @@ const Settings = ({ data, onUpdate, onSignOut, onDeleteAccount }) => {
     height: () => <HeightEditor data={data} units={units} onBack={close} onSave={saveAndClose}/>,
     level: () => <ActivityEditor data={data} onBack={close} onSave={saveAndClose}/>,
     bodyFat: () => <BodyFatEditor data={data} onBack={close} onSave={saveAndClose}/>,
+    email: () => <EmailEditor data={data} onBack={close} onChangeEmail={onChangeEmail}/>,
     delete: () => <DeleteAccount data={data} onBack={close} onDelete={onDeleteAccount}/>,
   };
   if (edit && editors[edit]) return editors[edit]();
@@ -125,6 +126,9 @@ const Settings = ({ data, onUpdate, onSignOut, onDeleteAccount }) => {
       </SettingSection>
 
       <SettingSection title="Account">
+        {onChangeEmail && (
+          <SettingRow icon="mail" label="Email" value={data.pendingEmail ? "Confirm in inbox" : data.email} chevron onClick={() => setEdit("email")}/>
+        )}
         {PRIVACY_POLICY_URL && (
           <SettingRow icon="shield" label="Privacy policy" chevron onClick={() => window.open(PRIVACY_POLICY_URL, "_blank")}/>
         )}
@@ -219,6 +223,41 @@ const NameEditor = ({ data, onBack, onSave }) => {
         <input id="name-input" value={name} onChange={(e) => setName(e.target.value.slice(0, 60))} autoComplete="name"
           style={{ marginTop: 6, fontSize: 20, fontWeight: 500, background: "transparent", border: "none", outline: "none", color: "var(--text)", width: "100%", fontFamily: "var(--f-display)", padding: 0 }}/>
       </div>
+    </EditScreen>
+  );
+};
+
+const looksLikeEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
+
+// Change sign-in email. With Supabase the change waits until the confirmation link is opened.
+const EmailEditor = ({ data, onBack, onChangeEmail }) => {
+  const [email, setEmail] = React.useState("");
+  const [sentTo, setSentTo] = React.useState(data.pendingEmail || null);
+  const same = email.trim().toLowerCase() === (data.email || "").toLowerCase();
+  const save = async () => {
+    const result = await onChangeEmail(email.trim());
+    if (!result) return;
+    if (result.needsConfirmation) { setSentTo(email.trim()); setEmail(""); }
+    else onBack();
+  };
+  return (
+    <EditScreen title="Email" onBack={onBack} valid={looksLikeEmail(email) && !same} saveLabel="Change email" onSave={save}>
+      <div className="card" style={{ padding: "14px 18px", marginBottom: 12 }}>
+        <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>CURRENT</div>
+        <div style={{ marginTop: 6, fontSize: 16, overflow: "hidden", textOverflow: "ellipsis" }}>{data.email}</div>
+      </div>
+      <div className="card" style={{ padding: "14px 18px" }}>
+        <label htmlFor="email-input" className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>NEW EMAIL</label>
+        <input id="email-input" type="email" value={email} onChange={(e) => setEmail(e.target.value.slice(0, 254))}
+          autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="email"
+          style={{ marginTop: 6, fontSize: 18, fontWeight: 500, background: "transparent", border: "none", outline: "none", color: "var(--text)", width: "100%", fontFamily: "var(--f-display)", padding: 0 }}/>
+      </div>
+      {same && <Note tone="warn">That's already your email.</Note>}
+      {sentTo ? (
+        <Note>We've sent a confirmation link to <strong>{sentTo}</strong>. Open it to finish the change. You may also get a link at your current address that needs opening too. Until then, keep signing in with {data.email}.</Note>
+      ) : (
+        <Note>We'll email a link to confirm the new address. Your email only changes once you open it.</Note>
+      )}
     </EditScreen>
   );
 };
@@ -434,7 +473,7 @@ const SettingRow = ({ icon, label, value, chevron, danger, last, onClick, childr
       <Icon name={icon} size={15}/>
     </div>
     <span style={{ flex: 1, fontSize: 14, fontWeight: 500, color: danger ? "var(--danger)" : "var(--text)" }}>{label}</span>
-    {value && <span className="mono" style={{ fontSize: 12, color: "var(--text-2)", textAlign: "right" }}>{value}</span>}
+    {value && <span className="mono" style={{ fontSize: 12, color: "var(--text-2)", textAlign: "right", minWidth: 0, maxWidth: "55%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{value}</span>}
     {children}
     {chevron && <Icon name="chevron" size={16} stroke={1.75}/>}
   </Tag>
