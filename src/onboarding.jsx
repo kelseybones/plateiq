@@ -1,7 +1,9 @@
 import React from "react";
+import { fs } from "./type.js";
 import { api, isLocalMode, isoDay } from "./data.js";
 import { weightUnit, lbTo, toLb, cmToFtIn, ftInToCm, healthyPace, shortPace } from "./units.js";
 import { Icon } from "./icons.jsx";
+import { haptic } from "./native.js";
 import { StatusBar } from "./primitives.jsx";
 import { PRIVACY_POLICY_URL } from "./links.js";
 // Onboarding — 4 steps (5 for fat loss): Welcome → Body stats → Goal → [Goal weight] → Plan (auto-calc)
@@ -23,7 +25,7 @@ const OnboardingShell = ({ step, total, onBack, children }) => (
           }}/>
         ))}
       </div>
-      <div className="mono" style={{ fontSize: 12, color: "var(--text-3)", width: 36, textAlign: "right" }}>
+      <div className="mono" style={{ fontSize: fs(12), color: "var(--text-3)", width: 36, textAlign: "right" }}>
         {String(step + 1).padStart(2, "0")}/{String(total).padStart(2, "0")}
       </div>
     </div>
@@ -46,10 +48,10 @@ const StepWelcome = ({ onNext, onSignIn }) => (
           <circle cx="60" cy="60" r="6" fill="var(--accent)"/>
         </svg>
       </div>
-      <h1 style={{ fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 48, lineHeight: 0.95, letterSpacing: "-0.03em", margin: 0 }}>
+      <h1 style={{ fontFamily: "var(--f-display)", fontWeight: 700, fontSize: fs(48), lineHeight: 0.95, letterSpacing: "-0.03em", margin: 0 }}>
         PlateIQ.
       </h1>
-      <p style={{ fontFamily: "var(--f-display)", fontSize: 19, color: "var(--text-2)", lineHeight: 1.4, margin: "20px 0 0", maxWidth: 280 }}>
+      <p style={{ fontFamily: "var(--f-display)", fontSize: fs(19), color: "var(--text-2)", lineHeight: 1.4, margin: "20px 0 0", maxWidth: 280 }}>
         Track smarter. <span style={{ color: "var(--text)" }}>Perform better.</span>
       </p>
     </div>
@@ -57,7 +59,7 @@ const StepWelcome = ({ onNext, onSignIn }) => (
       <button className="btn btn-primary btn-block" onClick={onNext}>
         Get started <Icon name="chevron" size={18} stroke={2}/>
       </button>
-      <button className="btn btn-ghost btn-block" style={{ height: 48, fontSize: 14 }} onClick={onSignIn}>I have an account</button>
+      <button className="btn btn-ghost btn-block" style={{ minHeight: 48, height: "auto", fontSize: fs(14) }} onClick={onSignIn}>I have an account</button>
     </div>
   </div>
 );
@@ -80,18 +82,18 @@ const StepBody = ({ units = "imperial", onUnits, weight, onWeight, height, onHei
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "44px 28px 28px" }}>
       <div className="eyebrow" style={{ marginBottom: 14 }}>STEP 02 · YOUR STATS</div>
-      <h2 style={{ fontSize: 32, fontWeight: 600, letterSpacing: "-0.02em", margin: 0, lineHeight: 1.05 }}>
+      <h2 style={{ fontSize: fs(32), fontWeight: 600, letterSpacing: "-0.02em", margin: 0, lineHeight: 1.05 }}>
         About you.
       </h2>
-      <p style={{ color: "var(--text-2)", margin: "12px 0 22px", fontSize: 14 }}>
+      <p style={{ color: "var(--text-2)", margin: "12px 0 22px", fontSize: fs(14) }}>
         We use these to calculate your targets. Stays private.
       </p>
 
       {onUnits && (
         <div role="radiogroup" aria-label="Units" style={{ display: "flex", padding: 3, background: "var(--card-2)", borderRadius: 10, alignSelf: "flex-start", marginBottom: 12 }}>
           {[["metric", "kg · cm"], ["imperial", "lb · ft"]].map(([id, text]) => (
-            <button key={id} type="button" role="radio" aria-checked={units === id} onClick={() => onUnits(id)} style={{
-              padding: "6px 12px", borderRadius: 8, fontSize: 12, fontWeight: 600,
+            <button key={id} type="button" role="radio" aria-checked={units === id} onClick={() => { if (units !== id) haptic.select(); onUnits(id); }} style={{
+              padding: "6px 12px", borderRadius: 8, fontSize: fs(12), fontWeight: 600,
               background: units === id ? "var(--text)" : "transparent",
               color: units === id ? "var(--shell)" : "var(--text-2)",
             }}>{text}</button>
@@ -111,10 +113,10 @@ const StepBody = ({ units = "imperial", onUnits, weight, onWeight, height, onHei
         )}
       </div>
 
-      <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.14em", margin: "8px 4px 8px" }}>FITNESS LEVEL</div>
+      <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.14em", margin: "8px 4px 8px" }}>FITNESS LEVEL</div>
       <div className="col gap-8" style={{ flex: 1 }}>
         {levels.map(l => (
-          <button key={l.id} onClick={() => onLevel(l.id)}
+          <button key={l.id} onClick={() => { haptic.select(); onLevel(l.id); }}
             style={{
               padding: "14px 18px", borderRadius: 14, textAlign: "left",
               background: level === l.id ? "var(--accent)" : "var(--card)",
@@ -123,12 +125,12 @@ const StepBody = ({ units = "imperial", onUnits, weight, onWeight, height, onHei
               display: "flex", alignItems: "center", gap: 12,
             }}>
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 14, fontWeight: 600 }}>{l.title}</div>
-              <div className="mono" style={{ fontSize: 12, color: level === l.id ? "inherit" : "var(--text-3)", opacity: level === l.id ? 0.75 : 1, marginTop: 3, letterSpacing: "0.06em" }}>
+              <div style={{ fontSize: fs(14), fontWeight: 600 }}>{l.title}</div>
+              <div className="mono" style={{ fontSize: fs(12), color: level === l.id ? "inherit" : "var(--text-3)", opacity: level === l.id ? 0.75 : 1, marginTop: 3, letterSpacing: "0.06em" }}>
                 {l.sub}
               </div>
             </div>
-            <span className="mono" style={{ fontSize: 12, fontWeight: 600, opacity: 0.8 }}>×{l.mult}</span>
+            <span className="mono" style={{ fontSize: fs(12), fontWeight: 600, opacity: 0.8 }}>×{l.mult}</span>
           </button>
         ))}
       </div>
@@ -150,18 +152,18 @@ const NumField = ({ label, unit, value, onChange, maxLen = 4, decimals = 0 }) =>
   };
   return (
   <div style={{ flex: 1, padding: "14px 16px", background: "var(--card)", border: "1px solid var(--border)", borderRadius: 14 }}>
-    <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }} aria-hidden={!label}>{label || "\u00a0"}</div>
+    <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }} aria-hidden={!label}>{label || "\u00a0"}</div>
     <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: 6 }}>
       <input value={value} inputMode={decimals ? "decimal" : "numeric"}
         onChange={(e) => onChange(clean(e.target.value))}
         className="mono"
         style={{
-          fontSize: 28, fontWeight: 600, letterSpacing: "-0.03em",
+          fontSize: fs(28), fontWeight: 600, letterSpacing: "-0.03em",
           background: "transparent", border: "none", outline: "none",
           color: "var(--text)", width: "100%", padding: 0, minWidth: 0,
           caretColor: "var(--accent)",
         }}/>
-      <span className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.14em" }}>{unit}</span>
+      <span className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.14em" }}>{unit}</span>
     </div>
   </div>
   );
@@ -188,12 +190,12 @@ const GoalCard = ({ icon, title, sub, target, active, onClick }) => (
       <Icon name={icon} size={26} stroke={1.75}/>
     </div>
     <div style={{ flex: 1 }}>
-      <div style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.01em" }}>{title}</div>
-      <div className="mono" style={{ fontSize: 12, opacity: active ? 0.75 : 1, color: active ? "inherit" : "var(--text-3)", marginTop: 4, letterSpacing: "0.04em" }}>
+      <div style={{ fontSize: fs(17), fontWeight: 600, letterSpacing: "-0.01em" }}>{title}</div>
+      <div className="mono" style={{ fontSize: fs(12), opacity: active ? 0.75 : 1, color: active ? "inherit" : "var(--text-3)", marginTop: 4, letterSpacing: "0.04em" }}>
         {sub}
       </div>
     </div>
-    <div className="mono" style={{ fontSize: 12, fontWeight: 600, opacity: active ? 0.85 : 0.7 }}>
+    <div className="mono" style={{ fontSize: fs(12), fontWeight: 600, opacity: active ? 0.85 : 0.7 }}>
       {target}
     </div>
   </button>
@@ -208,15 +210,15 @@ const StepGoal = ({ value, onChange, onNext, units = "imperial" }) => {
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "44px 28px 28px" }}>
       <div className="eyebrow" style={{ marginBottom: 14 }}>STEP 03 · OBJECTIVE</div>
-      <h2 style={{ fontSize: 32, fontWeight: 600, letterSpacing: "-0.02em", margin: 0, lineHeight: 1.05 }}>
+      <h2 style={{ fontSize: fs(32), fontWeight: 600, letterSpacing: "-0.02em", margin: 0, lineHeight: 1.05 }}>
         What's your<br/>primary goal?
       </h2>
-      <p style={{ color: "var(--text-2)", margin: "12px 0 28px", fontSize: 14 }}>
+      <p style={{ color: "var(--text-2)", margin: "12px 0 28px", fontSize: fs(14) }}>
         Pick one. You can change it later.
       </p>
       <div className="col gap-12" style={{ flex: 1 }}>
         {goals.map(g => (
-          <GoalCard key={g.id} {...g} active={value === g.id} onClick={() => onChange(g.id)} />
+          <GoalCard key={g.id} {...g} active={value === g.id} onClick={() => { if (value !== g.id) haptic.select(); onChange(g.id); }} />
         ))}
       </div>
       <button className="btn btn-primary btn-block" disabled={!value} onClick={onNext}
@@ -237,10 +239,10 @@ const StepTarget = ({ units = "imperial", weight, target, onTarget, onNext }) =>
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "44px 28px 28px" }}>
       <div className="eyebrow" style={{ marginBottom: 14 }}>STEP 04 · TARGET</div>
-      <h2 style={{ fontSize: 32, fontWeight: 600, letterSpacing: "-0.02em", margin: 0, lineHeight: 1.05 }}>
+      <h2 style={{ fontSize: fs(32), fontWeight: 600, letterSpacing: "-0.02em", margin: 0, lineHeight: 1.05 }}>
         What's your<br/>goal weight?
       </h2>
-      <p style={{ color: "var(--text-2)", margin: "12px 0 22px", fontSize: 14 }}>
+      <p style={{ color: "var(--text-2)", margin: "12px 0 22px", fontSize: fs(14) }}>
         You're at {weight} {u} now. We'll pace it so it's sustainable.
       </p>
 
@@ -249,21 +251,21 @@ const StepTarget = ({ units = "imperial", weight, target, onTarget, onNext }) =>
       </div>
 
       {(tooHigh || tooLow) && (
-        <p role="alert" style={{ fontSize: 13, color: "var(--warn)", margin: "10px 4px 0" }}>
+        <p role="alert" style={{ fontSize: fs(13), color: "var(--warn)", margin: "10px 4px 0" }}>
           {tooHigh ? "Pick a weight below your current weight." : "That's lower than we can plan for safely."}
         </p>
       )}
 
       {timeline && (
         <div className="card fade-up" style={{ padding: "24px 22px", marginTop: 14, textAlign: "center" }}>
-          <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>ESTIMATED TIME</div>
-          <div className="mono" style={{ fontSize: 56, fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 1, marginTop: 6, color: "var(--accent)" }}>
-            ~{timeline.weeks}<span style={{ fontSize: 18, color: "var(--text-2)", marginLeft: 6, letterSpacing: 0 }}>weeks</span>
+          <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>ESTIMATED TIME</div>
+          <div className="mono" style={{ fontSize: fs(56), fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 1, marginTop: 6, color: "var(--accent)" }}>
+            ~{timeline.weeks}<span style={{ fontSize: fs(18), color: "var(--text-2)", marginLeft: 6, letterSpacing: 0 }}>weeks</span>
           </div>
-          <div style={{ fontSize: 14, color: "var(--text-2)", marginTop: 10 }}>
+          <div style={{ fontSize: fs(14), color: "var(--text-2)", marginTop: 10 }}>
             Lose {lbTo(timeline.toLose, units)} {u} by around <span style={{ color: "var(--text)" }}>{timeline.date}</span>
           </div>
-          <div style={{ fontSize: 12, color: "var(--text-2)", marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--border)", lineHeight: 1.45 }}>
+          <div style={{ fontSize: fs(12), color: "var(--text-2)", marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--border)", lineHeight: 1.45 }}>
             Based on a healthy pace of {healthyPace(units)} (a 500 kcal daily deficit). Faster is harder to stick to and costs muscle.
           </div>
         </div>
@@ -344,7 +346,7 @@ const CalcAccordion = ({ targets, units = "imperial" }) => {
     <div className="card" style={{ marginTop: 14, padding: 0, overflow: "hidden" }}>
       <button type="button" aria-expanded={open} aria-controls="calc-detail" onClick={() => setOpen(o => !o)}
         style={{ width: "100%", padding: "14px 16px", display: "flex", alignItems: "center", gap: 10, textAlign: "left", color: "var(--text)" }}>
-        <span style={{ flex: 1, fontSize: 13, fontWeight: 500 }}>How is this calculated?</span>
+        <span style={{ flex: 1, fontSize: fs(13), fontWeight: 500 }}>How is this calculated?</span>
         <span aria-hidden="true" style={{ display: "flex", color: "var(--text-2)", transform: `rotate(${open ? 90 : 0}deg)`, transition: "transform 0.2s" }}>
           <Icon name="chevron" size={16} stroke={2}/>
         </span>
@@ -354,10 +356,10 @@ const CalcAccordion = ({ targets, units = "imperial" }) => {
           {rows.map((r, i) => (
             <div key={r.k} style={{ padding: "10px 0", borderBottom: i < rows.length - 1 ? "1px solid var(--border)" : "none" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
-                <span style={{ fontSize: 13, fontWeight: 500 }}>{r.k}</span>
-                <span className="mono" style={{ fontSize: 12, fontWeight: 600 }}>{r.v}</span>
+                <span style={{ fontSize: fs(13), fontWeight: 500 }}>{r.k}</span>
+                <span className="mono" style={{ fontSize: fs(12), fontWeight: 600 }}>{r.v}</span>
               </div>
-              <div style={{ fontSize: 12, color: "var(--text-2)", marginTop: 3, lineHeight: 1.4 }}>{r.f}</div>
+              <div style={{ fontSize: fs(12), color: "var(--text-2)", marginTop: 3, lineHeight: 1.4 }}>{r.f}</div>
             </div>
           ))}
         </div>
@@ -369,19 +371,19 @@ const CalcAccordion = ({ targets, units = "imperial" }) => {
 const StepPlan = ({ targets, onNext, num = 4, units }) => (
   <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "44px 28px 0" }}>
     <div className="eyebrow" style={{ marginBottom: 14 }}>STEP {String(num).padStart(2, "0")} · YOUR PLAN</div>
-    <h2 style={{ fontSize: 32, fontWeight: 600, letterSpacing: "-0.02em", margin: 0, lineHeight: 1.05 }}>
+    <h2 style={{ fontSize: fs(32), fontWeight: 600, letterSpacing: "-0.02em", margin: 0, lineHeight: 1.05 }}>
       We did<br/>the math.
     </h2>
-    <p style={{ color: "var(--text-2)", margin: "12px 0 22px", fontSize: 14 }}>
+    <p style={{ color: "var(--text-2)", margin: "12px 0 22px", fontSize: fs(14) }}>
       Calculated from your stats and goal. Adjust later in settings.
     </p>
 
     <div className="card" style={{ padding: "26px 22px", textAlign: "center" }}>
-      <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>DAILY CALORIES</div>
-      <div className="mono" style={{ fontSize: 64, fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 1, marginTop: 6, color: "var(--accent)" }}>
+      <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>DAILY CALORIES</div>
+      <div className="mono" style={{ fontSize: fs(64), fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 1, marginTop: 6, color: "var(--accent)" }}>
         {targets.calories.toLocaleString()}
       </div>
-      <div className="mono" style={{ fontSize: 12, color: "var(--text-3)", marginTop: 8 }}>
+      <div className="mono" style={{ fontSize: fs(12), color: "var(--text-3)", marginTop: 8 }}>
         TDEE {targets.tdee.toLocaleString()} kcal · BMR {targets.bmr.toLocaleString()}
       </div>
     </div>
@@ -413,10 +415,10 @@ const MacroPill = ({ label, g, color }) => (
   <div style={{ flex: 1, padding: "14px 14px", border: "1px solid var(--border)", borderRadius: 14, background: "var(--card)" }}>
     <div className="row gap-6" style={{ alignItems: "center" }}>
       <div style={{ width: 8, height: 8, borderRadius: 2, background: color }}/>
-      <span className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.14em" }}>{label}</span>
+      <span className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.14em" }}>{label}</span>
     </div>
-    <div className="mono" style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em", marginTop: 6 }}>
-      {g}<span style={{ fontSize: 12, color: "var(--text-3)", marginLeft: 2 }}>g</span>
+    <div className="mono" style={{ fontSize: fs(22), fontWeight: 600, letterSpacing: "-0.02em", marginTop: 6 }}>
+      {g}<span style={{ fontSize: fs(12), color: "var(--text-3)", marginLeft: 2 }}>g</span>
     </div>
   </div>
 );
@@ -455,9 +457,9 @@ const AuthForm = ({ mode, onBack, onSubmit, onSwitch }) => {
   };
 
   const field = { padding: "14px 16px", background: "var(--card)", border: "1px solid var(--border)", borderRadius: 14 };
-  const input = { marginTop: 6, width: "100%", background: "transparent", border: "none", outline: "none", color: "var(--text)", fontSize: 16, fontFamily: "var(--f-display)", padding: 0 };
-  const label = { fontSize: 12, color: "var(--text-2)", letterSpacing: "0.16em" };
-  const note = { fontSize: 12, marginTop: 14, padding: "10px 12px", borderRadius: 10, lineHeight: 1.5 };
+  const input = { marginTop: 6, width: "100%", background: "transparent", border: "none", outline: "none", color: "var(--text)", fontSize: fs(16), fontFamily: "var(--f-display)", padding: 0 };
+  const label = { fontSize: fs(12), color: "var(--text-2)", letterSpacing: "0.16em" };
+  const note = { fontSize: fs(12), marginTop: 14, padding: "10px 12px", borderRadius: 10, lineHeight: 1.5 };
 
   return (
     <div className="phone-body" style={{ display: "flex", flexDirection: "column" }}>
@@ -469,10 +471,10 @@ const AuthForm = ({ mode, onBack, onSubmit, onSwitch }) => {
       <form onSubmit={(e) => { e.preventDefault(); submit(); }}
         style={{ flex: 1, display: "flex", flexDirection: "column", padding: "28px 28px 28px" }}>
         <div className="eyebrow" style={{ marginBottom: 14 }}>{signUp ? "LAST STEP" : "WELCOME BACK"}</div>
-        <h2 style={{ fontSize: 32, fontWeight: 600, letterSpacing: "-0.02em", margin: 0, lineHeight: 1.05 }}>
+        <h2 style={{ fontSize: fs(32), fontWeight: 600, letterSpacing: "-0.02em", margin: 0, lineHeight: 1.05 }}>
           {signUp ? <>Save your<br/>plan.</> : "Sign in."}
         </h2>
-        <p style={{ color: "var(--text-2)", margin: "12px 0 24px", fontSize: 14 }}>
+        <p style={{ color: "var(--text-2)", margin: "12px 0 24px", fontSize: fs(14) }}>
           {signUp ? "Create an account so your plan and food log are kept." : "Pick up where you left off."}
         </p>
 
@@ -494,9 +496,9 @@ const AuthForm = ({ mode, onBack, onSubmit, onSwitch }) => {
           </div>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 10, gap: 12 }}>
-          <span id="au-pass-hint" style={{ fontSize: 12, color: "var(--text-3)" }}>At least 8 characters</span>
+          <span id="au-pass-hint" style={{ fontSize: fs(12), color: "var(--text-3)" }}>At least 8 characters</span>
           {!signUp && !isLocalMode && (
-            <a href="#" onClick={forgot} style={{ fontSize: 13, color: "var(--text-2)" }}>Forgot password?</a>
+            <a href="#" onClick={forgot} style={{ fontSize: fs(13), color: "var(--text-2)" }}>Forgot password?</a>
           )}
         </div>
 
@@ -510,7 +512,7 @@ const AuthForm = ({ mode, onBack, onSubmit, onSwitch }) => {
 
         <div style={{ flex: 1, minHeight: 20 }}/>
         {signUp && PRIVACY_POLICY_URL && (
-          <p style={{ fontSize: 12, color: "var(--text-3)", textAlign: "center", margin: "0 0 12px", lineHeight: 1.5 }}>
+          <p style={{ fontSize: fs(12), color: "var(--text-3)", textAlign: "center", margin: "0 0 12px", lineHeight: 1.5 }}>
             By creating an account you agree to PlateIQ storing your plan, body stats and food log.{" "}
             <a href={PRIVACY_POLICY_URL} target="_blank" rel="noopener noreferrer" style={{ color: "var(--text-2)" }}>Privacy policy</a>
           </p>
@@ -519,7 +521,7 @@ const AuthForm = ({ mode, onBack, onSubmit, onSwitch }) => {
           {loading ? (signUp ? "Creating account…" : "Signing in…")
             : <>{signUp ? "Create account" : "Sign in"} <Icon name="chevron" size={18} stroke={2}/></>}
         </button>
-        <button type="button" className="btn btn-ghost btn-block" onClick={onSwitch} style={{ height: 48, fontSize: 14, marginTop: 12 }}>
+        <button type="button" className="btn btn-ghost btn-block" onClick={onSwitch} style={{ minHeight: 48, height: "auto", fontSize: fs(14), marginTop: 12 }}>
           {signUp ? "I already have an account" : "New here? Get started"}
         </button>
       </form>
@@ -544,15 +546,15 @@ const NewPasswordForm = ({ email, onSave, onSkip }) => {
   };
 
   const field = { padding: "14px 16px", background: "var(--card)", border: "1px solid var(--border)", borderRadius: 14 };
-  const input = { marginTop: 6, width: "100%", background: "transparent", border: "none", outline: "none", color: "var(--text)", fontSize: 16, fontFamily: "var(--f-display)", padding: 0 };
-  const label = { fontSize: 12, color: "var(--text-2)", letterSpacing: "0.16em" };
+  const input = { marginTop: 6, width: "100%", background: "transparent", border: "none", outline: "none", color: "var(--text)", fontSize: fs(16), fontFamily: "var(--f-display)", padding: 0 };
+  const label = { fontSize: fs(12), color: "var(--text-2)", letterSpacing: "0.16em" };
 
   return (
     <div className="phone-body" style={{ display: "flex", flexDirection: "column" }}>
       <form onSubmit={submit} style={{ flex: 1, display: "flex", flexDirection: "column", padding: "52px 28px 28px" }}>
         <div className="eyebrow" style={{ marginBottom: 14 }}>RESET PASSWORD</div>
-        <h2 style={{ fontSize: 32, fontWeight: 600, letterSpacing: "-0.02em", margin: 0, lineHeight: 1.05 }}>New password.</h2>
-        <p style={{ color: "var(--text-2)", margin: "12px 0 24px", fontSize: 14 }}>
+        <h2 style={{ fontSize: fs(32), fontWeight: 600, letterSpacing: "-0.02em", margin: 0, lineHeight: 1.05 }}>New password.</h2>
+        <p style={{ color: "var(--text-2)", margin: "12px 0 24px", fontSize: fs(14) }}>
           Choose a new password{email ? <> for <span style={{ color: "var(--text)" }}>{email}</span></> : null}.
         </p>
         {/* Hidden username field so password managers save the new password against the right account */}
@@ -562,15 +564,15 @@ const NewPasswordForm = ({ email, onSave, onSkip }) => {
           <input id="np-pass" type="password" autoComplete="new-password" aria-describedby="np-pass-hint" autoFocus
             value={password} onChange={(e) => setPassword(e.target.value)} style={input}/>
         </div>
-        <span id="np-pass-hint" style={{ fontSize: 12, color: "var(--text-3)", marginTop: 10 }}>At least 8 characters</span>
+        <span id="np-pass-hint" style={{ fontSize: fs(12), color: "var(--text-3)", marginTop: 10 }}>At least 8 characters</span>
         {error && (
-          <div role="alert" style={{ fontSize: 12, marginTop: 14, padding: "10px 12px", borderRadius: 10, lineHeight: 1.5, color: "var(--danger)", border: "1px solid var(--danger)" }}>{error}</div>
+          <div role="alert" style={{ fontSize: fs(12), marginTop: 14, padding: "10px 12px", borderRadius: 10, lineHeight: 1.5, color: "var(--danger)", border: "1px solid var(--danger)" }}>{error}</div>
         )}
         <div style={{ flex: 1, minHeight: 20 }}/>
         <button type="submit" className="btn btn-primary btn-block" disabled={!valid || loading} style={{ opacity: valid ? 1 : 0.4 }}>
           {loading ? "Saving…" : <>Save new password <Icon name="chevron" size={18} stroke={2}/></>}
         </button>
-        <button type="button" className="btn btn-ghost btn-block" onClick={onSkip} style={{ height: 48, fontSize: 14, marginTop: 12 }}>
+        <button type="button" className="btn btn-ghost btn-block" onClick={onSkip} style={{ minHeight: 48, height: "auto", fontSize: fs(14), marginTop: 12 }}>
           Not now
         </button>
       </form>
