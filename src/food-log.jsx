@@ -1,6 +1,8 @@
 import React from "react";
+import { fs } from "./type.js";
 import { Icon } from "./icons.jsx";
 import { Chip } from "./primitives.jsx";
+import { haptic, confirmAction } from "./native.js";
 import { searchFoods, lookupBarcode } from "./foods.js";
 // Food logging — search (USDA + Open Food Facts), recents, detail/edit, scan, custom, quick-add
 
@@ -81,7 +83,7 @@ const FoodLog = ({ onClose, onAdd, onUpdate, onDelete, mealSlot, setMealSlot, ed
         <button onClick={onClose} style={{ width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 10, color: "var(--text-2)" }}>
           <Icon name="back" size={20}/>
         </button>
-        <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: "-0.01em", flex: 1 }}>Log food</div>
+        <div style={{ fontSize: fs(18), fontWeight: 600, letterSpacing: "-0.01em", flex: 1 }}>Log food</div>
       </div>
 
       <div style={{ padding: "0 20px 16px", display: "flex", gap: 8, overflowX: "auto" }}>
@@ -92,30 +94,31 @@ const FoodLog = ({ onClose, onAdd, onUpdate, onDelete, mealSlot, setMealSlot, ed
 
       <div style={{ padding: "0 20px 14px", display: "flex", gap: 10 }}>
         <div style={{
-          flex: 1, height: 52, background: "var(--card)", border: "1px solid var(--border)",
+          flex: 1, minWidth: 0, minHeight: 52, background: "var(--card)", border: "1px solid var(--border)",
           borderRadius: 14, display: "flex", alignItems: "center", padding: "0 14px", gap: 10,
         }}>
           <Icon name="search" size={18} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search foods, brands..."
-            style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "var(--text)", fontSize: 14, fontFamily: "var(--f-display)" }}/>
-          {q && <button onClick={() => setQ("")} style={{ color: "var(--text-3)" }}><Icon name="close" size={16}/></button>}
+          <input value={q} onChange={(e) => setQ(e.target.value)} type="search" enterKeyHint="search" autoCorrect="off" aria-label="Search foods"
+            placeholder="Search foods, brands..."
+            style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "var(--text)", fontSize: fs(16), fontFamily: "var(--f-display)", minWidth: 0 }}/>
+          {q && <button type="button" aria-label="Clear search" onClick={() => setQ("")} style={{ color: "var(--text-3)" }}><Icon name="close" size={16}/></button>}
         </div>
         <button aria-label="Scan barcode" onClick={() => setScanning(true)} style={{
-          width: 52, height: 52, borderRadius: 14, background: "var(--card)", border: "1px solid var(--border)",
+          width: 52, height: 52, flex: "none", borderRadius: 14, background: "var(--card)", border: "1px solid var(--border)",
           display: "flex", alignItems: "center", justifyContent: "center", color: "var(--text)",
         }}>
           <Icon name="barcode" size={20}/>
         </button>
       </div>
 
-      <div style={{ padding: "0 20px 18px", display: "flex", gap: 10 }}>
+      <div className="adapt-stack" style={{ padding: "0 20px 18px", display: "flex", gap: 10 }}>
         <QuickAction icon="plus" label="Custom" sub="Add a one-off" onClick={() => setCustomMode(true)}/>
         <QuickAction icon="bolt" label="Quick add" sub="Just kcal" onClick={() => setQuickMode(true)}/>
       </div>
 
       {q.trim().length < 2 && (
         <>
-          <SectionTitle title="Recents & frequent" right={<span className="mono" style={{ fontSize: 11, color: "var(--text-3)" }}>{recent.length}</span>}/>
+          <SectionTitle title="Recents & frequent" right={<span className="mono" style={{ fontSize: fs(12), color: "var(--text-3)" }}>{recent.length}</span>}/>
           <div className="col gap-6" style={{ padding: "0 20px 18px" }}>
             {recent.length === 0 ? (
               <EmptyNote>Foods you log will show up here. Search above to find your first one.</EmptyNote>
@@ -130,15 +133,15 @@ const FoodLog = ({ onClose, onAdd, onUpdate, onDelete, mealSlot, setMealSlot, ed
 };
 
 const EmptyNote = ({ children }) => (
-  <div className="card" style={{ padding: 24, textAlign: "center", color: "var(--text-3)", fontSize: 13, lineHeight: 1.5 }}>{children}</div>
+  <div className="card" style={{ padding: 24, textAlign: "center", color: "var(--text-3)", fontSize: fs(13), lineHeight: 1.5 }}>{children}</div>
 );
 
 const SearchResults = ({ q, search, onPick }) => {
   const { status, everyday, packaged, errors } = search;
-  const count = (n) => <span className="mono" style={{ fontSize: 11, color: "var(--text-3)" }}>{n}</span>;
+  const count = (n) => <span className="mono" style={{ fontSize: fs(12), color: "var(--text-3)" }}>{n}</span>;
   if (status === "loading" || status === "idle") {
     return (
-      <div role="status" className="mono" style={{ padding: "24px 24px", textAlign: "center", fontSize: 12, color: "var(--text-3)", letterSpacing: "0.08em" }}>
+      <div role="status" className="mono" style={{ padding: "24px 24px", textAlign: "center", fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.08em" }}>
         SEARCHING…
       </div>
     );
@@ -171,8 +174,8 @@ const SearchResults = ({ q, search, onPick }) => {
           </div>
         </>
       )}
-      <div className="mono" style={{ padding: "0 24px 8px", fontSize: 9.5, color: "var(--text-3)", letterSpacing: "0.06em", textAlign: "center" }}>
-        DATA: USDA FOODDATA CENTRAL · OPEN FOOD FACTS
+      <div style={{ padding: "0 24px 8px", fontSize: fs(12), color: "var(--text-3)", textAlign: "center" }}>
+        Data from USDA FoodData Central and Open Food Facts
       </div>
     </>
   );
@@ -186,8 +189,8 @@ const QuickAction = ({ icon, label, sub, onClick }) => (
   }}>
     <Icon name={icon} size={18}/>
     <div>
-      <div style={{ fontSize: 13, fontWeight: 600 }}>{label}</div>
-      <div className="mono" style={{ fontSize: 10, color: "var(--text-3)", marginTop: 2 }}>{sub}</div>
+      <div style={{ fontSize: fs(13), fontWeight: 600 }}>{label}</div>
+      <div className="mono" style={{ fontSize: fs(12), color: "var(--text-3)", marginTop: 2 }}>{sub}</div>
     </div>
   </button>
 );
@@ -209,29 +212,26 @@ const FoodRow = ({ food, onClick }) => (
       <Icon name="leaf" size={16}/>
     </div>
     <div style={{ flex: 1, minWidth: 0 }}>
-      <div style={{ fontSize: 14, fontWeight: 500, letterSpacing: "-0.005em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{food.name}</div>
+      <div className="adapt-clip" style={{ fontSize: fs(14), fontWeight: 500, letterSpacing: "-0.005em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{food.name}</div>
       {food.brand && !["Generic", "Custom"].includes(food.brand) && (
-        <div style={{ fontSize: 12, color: "var(--text-2)", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{food.brand}</div>
+        <div style={{ fontSize: fs(12), color: "var(--text-2)", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{food.brand}</div>
       )}
-      <div className="mono" style={{ fontSize: 10.5, color: "var(--text-3)", marginTop: 3, letterSpacing: "0.04em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+      <div className="mono adapt-clip" style={{ fontSize: fs(12), color: "var(--text-3)", marginTop: 3, letterSpacing: "0.04em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
         {String(food.servingLabel || `${food.servingG}${food.unit || "g"}`).toUpperCase()} · P {food.p}g · C {food.c}g · F {food.f}g
       </div>
     </div>
     <div className="col" style={{ alignItems: "flex-end" }}>
-      <div className="mono" style={{ fontSize: 14, fontWeight: 600 }}>{food.kcal}</div>
-      <div className="mono" style={{ fontSize: 9, color: "var(--text-3)" }}>kcal</div>
+      <div className="mono" style={{ fontSize: fs(14), fontWeight: 600 }}>{food.kcal}</div>
+      <div className="mono" style={{ fontSize: fs(12), color: "var(--text-3)" }}>kcal</div>
     </div>
   </button>
 );
 
 // Detail view — grams-based, prefilled with servingG
 const FoodDetail = ({ food, entry, mealSlot, onBack, onLog, onDelete }) => {
-  const [confirmDelete, setConfirmDelete] = React.useState(false);
-  React.useEffect(() => {
-    if (!confirmDelete) return;
-    const t = setTimeout(() => setConfirmDelete(false), 3000); // tap again within 3s to confirm
-    return () => clearTimeout(t);
-  }, [confirmDelete]);
+  const askDelete = async () => {
+    if (await confirmAction({ title: `Delete ${food.name}?`, message: "It will be removed from this day's log.", action: "Delete food" })) onDelete();
+  };
   const editing = !!entry;
   const initialGrams = editing ? entry.grams : food.servingG;
   const [grams, setGrams] = React.useState(String(initialGrams));
@@ -247,7 +247,8 @@ const FoodDetail = ({ food, entry, mealSlot, onBack, onLog, onDelete }) => {
 
   const valid = g > 0;
   // Quick-pick amounts (deduped); anything else typed in counts as "Custom"
-  const presets = [...new Set([food.servingG, food.servingG * 0.5, food.servingG * 1.5, food.servingG * 2, 100].map(Math.round))];
+  // Three quick amounts (half, one and two servings) plus Custom, all on one row
+  const presets = [...new Set([food.servingG * 0.5, food.servingG, food.servingG * 2].map(Math.round))].filter(v => v > 0);
   const isCustom = g > 0 && !presets.includes(g);
 
   return (
@@ -256,22 +257,22 @@ const FoodDetail = ({ food, entry, mealSlot, onBack, onLog, onDelete }) => {
         <button onClick={onBack} style={{ width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 10, color: "var(--text-2)" }}>
           <Icon name="back" size={20}/>
         </button>
-        <div style={{ fontSize: 16, fontWeight: 600, flex: 1 }}>{editing ? "Edit entry" : "Add entry"}</div>
-        <span className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.14em" }}>{mealSlot}</span>
+        <div style={{ fontSize: fs(16), fontWeight: 600, flex: 1 }}>{editing ? "Edit entry" : "Add entry"}</div>
+        <span className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.14em" }}>{mealSlot}</span>
       </div>
 
       <div style={{ padding: "8px 24px 24px" }}>
-        <div className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.16em" }}>{String(food.brand || "").toUpperCase()}</div>
-        <h2 style={{ fontSize: 26, fontWeight: 600, letterSpacing: "-0.02em", margin: "6px 0 14px", lineHeight: 1.1 }}>{food.name}</h2>
+        <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>{String(food.brand || "").toUpperCase()}</div>
+        <h2 style={{ fontSize: fs(26), fontWeight: 600, letterSpacing: "-0.02em", margin: "6px 0 14px", lineHeight: 1.1 }}>{food.name}</h2>
 
         {/* Grams input + total kcal */}
         <div className="card" style={{ padding: "20px 22px" }}>
           <div className="row between" style={{ alignItems: "flex-start" }}>
             <div style={{ flex: 1 }}>
               <div className="row between" style={{ alignItems: "center" }}>
-                <label htmlFor="amount-input" className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.16em" }}>AMOUNT</label>
+                <label htmlFor="amount-input" className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>AMOUNT</label>
                 <span className="mono" aria-label={unit === "ml" ? "Measured in millilitres" : "Measured in grams"}
-                  style={{ fontSize: 11, fontWeight: 600, color: "var(--text)", padding: "3px 9px", borderRadius: 6, background: "var(--card-2)", border: "1px solid var(--border-2)" }}>
+                  style={{ fontSize: fs(12), fontWeight: 600, color: "var(--text)", padding: "3px 9px", borderRadius: 6, background: "var(--card-2)", border: "1px solid var(--border-2)" }}>
                   {unit}
                 </span>
               </div>
@@ -289,53 +290,55 @@ const FoodDetail = ({ food, entry, mealSlot, onBack, onLog, onDelete }) => {
                   }}
                   className="mono"
                   style={{
-                    fontSize: 36, fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 1.1,
+                    fontSize: fs(36), fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 1.1,
                     background: "transparent", border: "none", outline: "none",
                     color: "var(--text)", width: "100%", padding: 0, minWidth: 0,
                     caretColor: "var(--accent)",
                   }}/>
                 <span aria-hidden="true" style={{ color: "var(--text-2)", alignSelf: "center", display: "flex" }}><Icon name="edit" size={14}/></span>
               </div>
-              <div className="mono" style={{ fontSize: 10, color: "var(--text-2)", marginTop: 6, letterSpacing: "0.04em" }}>
+              <div className="mono" style={{ fontSize: fs(12), color: "var(--text-2)", marginTop: 6, letterSpacing: "0.04em" }}>
                 1 SERVING = {food.servingG}{unit} · {food.servingLabel.toUpperCase()}
               </div>
             </div>
           </div>
 
           {/* Quick grams chips */}
-          <div className="row gap-6" style={{ marginTop: 14, flexWrap: "wrap" }}>
+          <div className="row gap-6 adapt-wrap" style={{ marginTop: 14 }}>
             {presets.map((val, i) => {
               return (
                 <button key={i} type="button" aria-pressed={g === val} onClick={() => setGrams(String(val))}
                   style={{
-                    padding: "6px 12px", borderRadius: 999,
+                    flex: "1 1 0", minWidth: "fit-content", whiteSpace: "nowrap",
+                    padding: "6px 8px", borderRadius: 999,
                     background: g === val ? "var(--text)" : "transparent",
                     color: g === val ? "var(--shell)" : "var(--text-2)",
                     border: `1px solid ${g === val ? "var(--text)" : "var(--border-2)"}`,
-                    fontFamily: "var(--f-mono)", fontSize: 11, fontWeight: 500,
+                    fontFamily: "var(--f-mono)", fontSize: fs(12), fontWeight: 500,
                   }}>{val}{unit}</button>
               );
             })}
             <button type="button" aria-pressed={isCustom} onClick={() => inputRef.current && inputRef.current.focus()}
               style={{
-                padding: "6px 12px", borderRadius: 999,
+                flex: "1.3 1 0", minWidth: "fit-content", whiteSpace: "nowrap",
+                padding: "6px 8px", borderRadius: 999,
                 background: isCustom ? "var(--text)" : "transparent",
                 color: isCustom ? "var(--shell)" : "var(--text-2)",
                 border: isCustom ? "1px solid var(--text)" : "1px dashed var(--border-2)",
-                fontFamily: "var(--f-mono)", fontSize: 11, fontWeight: 500,
+                fontFamily: "var(--f-mono)", fontSize: fs(12), fontWeight: 500,
               }}>{isCustom ? "Custom" : "Custom…"}</button>
           </div>
         </div>
 
         <div className="row between" style={{ padding: "16px 4px 8px" }}>
           <span className="section-title">Nutrition</span>
-          <span className="mono" style={{ fontSize: 11, color: "var(--text-3)" }}>per {g}{unit}</span>
+          <span className="mono" style={{ fontSize: fs(12), color: "var(--text-3)" }}>per {g}{unit}</span>
         </div>
         <div className="card" style={{ padding: "18px 20px" }}>
           <div className="row between" style={{ padding: "4px 0 12px", alignItems: "baseline" }}>
-            <span style={{ fontSize: 15, fontWeight: 600 }}>Calories</span>
-            <span className="mono" style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1, color: "var(--accent)" }}>
-              {kcal}<span style={{ fontSize: 12, color: "var(--text-2)", marginLeft: 4, letterSpacing: 0 }}>kcal</span>
+            <span style={{ fontSize: fs(15), fontWeight: 600 }}>Calories</span>
+            <span className="mono" style={{ fontSize: fs(28), fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1, color: "var(--accent)" }}>
+              {kcal}<span style={{ fontSize: fs(12), color: "var(--text-2)", marginLeft: 4, letterSpacing: 0 }}>kcal</span>
             </span>
           </div>
           <Divider/>
@@ -356,17 +359,13 @@ const FoodDetail = ({ food, entry, mealSlot, onBack, onLog, onDelete }) => {
 
         <div style={{ marginTop: 22, display: "flex", gap: 10 }}>
         {editing && onDelete && (
-          <button type="button" aria-label={confirmDelete ? "Tap again to delete entry" : "Delete entry"}
-            onClick={() => confirmDelete ? onDelete() : setConfirmDelete(true)}
+          <button type="button" aria-label="Delete entry" onClick={askDelete}
             style={{
-              height: 56, minWidth: 56, padding: confirmDelete ? "0 16px" : 0, borderRadius: 16, flex: "none",
-              display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
-              background: confirmDelete ? "var(--danger)" : "transparent",
-              color: confirmDelete ? "#fff" : "var(--danger)",
-              border: `1px solid ${confirmDelete ? "var(--danger)" : "var(--border-2)"}`,
-              fontSize: 13, fontWeight: 600, transition: "all 0.15s",
+              minHeight: 56, minWidth: 56, padding: 0, borderRadius: 16, flex: "none",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              background: "transparent", color: "var(--danger)", border: "1px solid var(--border-2)",
             }}>
-            <Icon name="trash" size={18}/>{confirmDelete && "Delete"}
+            <Icon name="trash" size={18}/>
           </button>
         )}
         <button className="btn btn-primary btn-block" disabled={!valid} style={{ flex: 1, opacity: valid ? 1 : 0.4 }}
@@ -402,21 +401,21 @@ const CustomFood = ({ onBack, onSave, mealSlot }) => {
         <button onClick={onBack} style={{ width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 10, color: "var(--text-2)" }}>
           <Icon name="back" size={20}/>
         </button>
-        <div style={{ fontSize: 16, fontWeight: 600, flex: 1 }}>Custom food</div>
-        <span className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.14em" }}>{mealSlot}</span>
+        <div style={{ fontSize: fs(16), fontWeight: 600, flex: 1 }}>Custom food</div>
+        <span className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.14em" }}>{mealSlot}</span>
       </div>
       <div style={{ padding: "8px 24px 24px" }}>
         <div className="card" style={{ padding: "16px 18px", marginBottom: 12 }}>
-          <div className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.16em" }}>NAME</div>
+          <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>NAME</div>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Homemade chicken curry"
-            style={{ marginTop: 6, fontSize: 18, fontWeight: 500, background: "transparent", border: "none", outline: "none", color: "var(--text)", width: "100%", fontFamily: "var(--f-display)" }}/>
+            style={{ marginTop: 6, fontSize: fs(18), fontWeight: 500, background: "transparent", border: "none", outline: "none", color: "var(--text)", width: "100%", fontFamily: "var(--f-display)" }}/>
         </div>
 
-        <div className="row gap-10" style={{ marginBottom: 12 }}>
+        <div className="row gap-10 adapt-stack" style={{ marginBottom: 12 }}>
           <CustomNum label="WEIGHT" unit="g" value={grams} onChange={setGrams}/>
           <CustomNum label="CALORIES" unit="kcal" value={kcal} onChange={setKcal}/>
         </div>
-        <div className="row gap-10">
+        <div className="row gap-10 adapt-stack-l">
           <CustomNum label="PROTEIN" unit="g" value={p} onChange={setP} small/>
           <CustomNum label="CARBS"   unit="g" value={c} onChange={setC} small/>
           <CustomNum label="FAT"     unit="g" value={f} onChange={setF} small/>
@@ -438,14 +437,14 @@ const CustomFood = ({ onBack, onSave, mealSlot }) => {
 
 const CustomNum = ({ label, unit, value, onChange, small }) => (
   <div style={{ flex: 1, padding: "12px 14px", background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12 }}>
-    <div className="mono up" style={{ fontSize: 9, color: "var(--text-3)", letterSpacing: "0.16em" }}>{label}</div>
+    <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>{label}</div>
     <div style={{ display: "flex", alignItems: "baseline", gap: 4, marginTop: 4 }}>
       <input value={value} inputMode="decimal"
         onChange={(e) => onChange(e.target.value.replace(/[^\d.]/g, "").slice(0, 5))}
         placeholder="0"
         className="mono"
-        style={{ fontSize: small ? 20 : 24, fontWeight: 600, letterSpacing: "-0.03em", background: "transparent", border: "none", outline: "none", color: "var(--text)", width: "100%", padding: 0, minWidth: 0, caretColor: "var(--accent)" }}/>
-      <span className="mono up" style={{ fontSize: 9, color: "var(--text-3)", letterSpacing: "0.12em" }}>{unit}</span>
+        style={{ fontSize: fs(small ? 20 : 24), fontWeight: 600, letterSpacing: "-0.03em", background: "transparent", border: "none", outline: "none", color: "var(--text)", width: "100%", padding: 0, minWidth: 0, caretColor: "var(--accent)" }}/>
+      <span className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.12em" }}>{unit}</span>
     </div>
   </div>
 );
@@ -461,23 +460,23 @@ const QuickAdd = ({ onBack, onSave, mealSlot }) => {
         <button onClick={onBack} style={{ width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 10, color: "var(--text-2)" }}>
           <Icon name="back" size={20}/>
         </button>
-        <div style={{ fontSize: 16, fontWeight: 600, flex: 1 }}>Quick add</div>
-        <span className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.14em" }}>{mealSlot}</span>
+        <div style={{ fontSize: fs(16), fontWeight: 600, flex: 1 }}>Quick add</div>
+        <span className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.14em" }}>{mealSlot}</span>
       </div>
       <div style={{ padding: "8px 24px 24px" }}>
         <div className="card" style={{ padding: "26px 22px", textAlign: "center" }}>
-          <div className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.16em" }}>CALORIES</div>
+          <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>CALORIES</div>
           <input value={kcal} inputMode="numeric"
             onChange={(e) => setKcal(e.target.value.replace(/\D/g, "").slice(0, 5))}
             placeholder="0"
             className="mono"
-            style={{ marginTop: 8, fontSize: 72, fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 1, background: "transparent", border: "none", outline: "none", color: "var(--accent)", width: "100%", textAlign: "center", caretColor: "var(--accent)" }}/>
-          <div className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.16em", marginTop: 8 }}>KCAL</div>
+            style={{ marginTop: 8, fontSize: fs(72), fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 1, background: "transparent", border: "none", outline: "none", color: "var(--accent)", width: "100%", textAlign: "center", caretColor: "var(--accent)" }}/>
+          <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em", marginTop: 8 }}>KCAL</div>
         </div>
         <div className="card" style={{ padding: "14px 18px", marginTop: 12 }}>
-          <div className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.16em" }}>LABEL <span style={{ opacity: 0.6 }}>· OPTIONAL</span></div>
+          <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>LABEL <span style={{ opacity: 0.6 }}>· OPTIONAL</span></div>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Coffee, snack..."
-            style={{ marginTop: 4, fontSize: 16, fontWeight: 500, background: "transparent", border: "none", outline: "none", color: "var(--text)", width: "100%", fontFamily: "var(--f-display)" }}/>
+            style={{ marginTop: 4, fontSize: fs(16), fontWeight: 500, background: "transparent", border: "none", outline: "none", color: "var(--text)", width: "100%", fontFamily: "var(--f-display)" }}/>
         </div>
         <button className="btn btn-primary btn-block" disabled={!valid} style={{ marginTop: 22, opacity: valid ? 1 : 0.4 }}
           onClick={() => onSave({
@@ -497,10 +496,10 @@ const MacroLine = ({ label, value, unit, color, muted }) => (
   <div className="row between" style={{ padding: "10px 0" }}>
     <div className="row gap-12">
       {color && <div style={{ width: 6, height: 22, borderRadius: 3, background: color }}/>}
-      <span style={{ fontSize: 14, color: muted ? "var(--text-3)" : "var(--text)", fontWeight: 500 }}>{label}</span>
+      <span style={{ fontSize: fs(14), color: muted ? "var(--text-3)" : "var(--text)", fontWeight: 500 }}>{label}</span>
     </div>
-    <span className="mono" style={{ fontSize: 16, fontWeight: 600, color: muted ? "var(--text-2)" : "var(--text)" }}>
-      {value}<span style={{ fontSize: 11, color: "var(--text-3)", marginLeft: 3 }}>{unit}</span>
+    <span className="mono" style={{ fontSize: fs(16), fontWeight: 600, color: muted ? "var(--text-2)" : "var(--text)" }}>
+      {value}<span style={{ fontSize: fs(12), color: "var(--text-3)", marginLeft: 3 }}>{unit}</span>
     </span>
   </div>
 );
@@ -575,7 +574,7 @@ const Scanner = ({ onClose, onPick, onCustom }) => {
     <div className="phone-body" style={{ background: "#000", color: "#fff", display: "flex", flexDirection: "column" }}>
       <div style={{ padding: "10px 20px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <button type="button" aria-label="Close scanner" onClick={onClose} style={{ color: "#fff" }}><Icon name="close" size={22}/></button>
-        <div className="mono up" style={{ fontSize: 11, letterSpacing: "0.14em" }}>SCAN BARCODE</div>
+        <div className="mono up" style={{ fontSize: fs(12), letterSpacing: "0.14em" }}>SCAN BARCODE</div>
         <div style={{ width: 22 }}/>
       </div>
       <div style={{ flex: 1, position: "relative", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", minHeight: 260 }}>
@@ -589,14 +588,14 @@ const Scanner = ({ onClose, onPick, onCustom }) => {
         <style>{`@keyframes scanLine { 0%,100% { top: 18%; } 50% { top: 82%; } }`}</style>
       </div>
       <div style={{ padding: "16px 24px 28px", textAlign: "center" }}>
-        <div role="status" className="mono" style={{ fontSize: 13, opacity: 0.85, lineHeight: 1.5 }}>{message}</div>
+        <div role="status" className="mono" style={{ fontSize: fs(13), opacity: 0.85, lineHeight: 1.5 }}>{message}</div>
         {(phase === "notfound" || phase === "error") && (
           <div className="row gap-10" style={{ marginTop: 14, justifyContent: "center" }}>
             <button type="button" className="btn" onClick={retry}
-              style={{ padding: "10px 16px", borderRadius: 12, border: "1px solid rgba(255,255,255,0.3)", color: "#fff", fontSize: 13, fontWeight: 600 }}>Scan again</button>
+              style={{ padding: "10px 16px", borderRadius: 12, border: "1px solid rgba(255,255,255,0.3)", color: "#fff", fontSize: fs(13), fontWeight: 600 }}>Scan again</button>
             {phase === "notfound" && onCustom && (
               <button type="button" className="btn btn-primary" onClick={onCustom}
-                style={{ padding: "10px 16px", borderRadius: 12, fontSize: 13 }}>Add as custom food</button>
+                style={{ padding: "10px 16px", borderRadius: 12, fontSize: fs(13) }}>Add as custom food</button>
             )}
           </div>
         )}
@@ -605,9 +604,9 @@ const Scanner = ({ onClose, onPick, onCustom }) => {
           <input id="barcode-input" value={typed} inputMode="numeric" placeholder="Or type the barcode number"
             onChange={(e) => setTyped(e.target.value.replace(/\D/g, "").slice(0, 14))}
             className="mono"
-            style={{ flex: 1, height: 44, borderRadius: 12, padding: "0 14px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.2)", color: "#fff", fontSize: 14, outline: "none" }}/>
+            style={{ flex: 1, minHeight: 44, borderRadius: 12, padding: "0 14px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.2)", color: "#fff", fontSize: fs(14), outline: "none" }}/>
           <button type="submit" disabled={typed.length < 6 || phase === "looking"}
-            style={{ height: 44, padding: "0 16px", borderRadius: 12, background: "var(--accent)", color: "var(--accent-ink)", fontSize: 13, fontWeight: 600, opacity: typed.length < 6 ? 0.4 : 1 }}>Look up</button>
+            style={{ minHeight: 44, padding: "0 16px", borderRadius: 12, background: "var(--accent)", color: "var(--accent-ink)", fontSize: fs(13), fontWeight: 600, opacity: typed.length < 6 ? 0.4 : 1 }}>Look up</button>
         </form>
       </div>
     </div>

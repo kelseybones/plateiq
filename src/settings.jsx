@@ -1,17 +1,19 @@
 import React from "react";
+import { fs } from "./type.js";
 import { Icon } from "./icons.jsx";
+import { haptic } from "./native.js";
 import { ACTIVITY_LEVELS, calcTargets, fatLossTimeline } from "./onboarding.jsx";
 import { isLocalMode } from "./data.js";
 // Settings / Profile screen. Every row opens an editor; saves go through onUpdate (server first).
 // Weights are stored in lb and heights in cm; `units` only changes how they're shown and typed.
 
-import { weightUnit, toDisplayWeight, fromDisplayWeight, fmtWeight, cmToFtIn, ftInToCm, fmtHeight, healthyPace } from "./units.js";
+import { weightUnit, toDisplayWeight, fromDisplayWeight, fmtWeight, cmToFtIn, ftInToCm, fmtHeight, healthyPace, shortPace } from "./units.js";
 import { withWeight } from "./data.js";
 import { PRIVACY_POLICY_URL } from "./links.js";
 
 const GOALS = [
   { id: "muscle", title: "Muscle gain", sub: "SURPLUS · +10%" },
-  { id: "fat",    title: "Fat loss",    sub: "DEFICIT · ~1 LB/WEEK" },
+  { id: "fat",    title: "Fat loss",    sub: "DEFICIT" },
   { id: "maint",  title: "Maintenance", sub: "RECOMP · TDEE" },
 ];
 const goalLabel = (g) => (GOALS.find(x => x.id === g) || GOALS[2]).title;
@@ -24,7 +26,7 @@ const recommended = (p) => {
 };
 const macroKcal = (p, c, f) => Math.round((+p || 0) * 4 + (+c || 0) * 4 + (+f || 0) * 9);
 
-const Settings = ({ data, onUpdate, onSignOut, onDeleteAccount }) => {
+const Settings = ({ data, onUpdate, onSignOut, onDeleteAccount, onChangeEmail }) => {
   const [edit, setEdit] = React.useState(null);
   const units = data.units || "imperial";
   const close = () => setEdit(null);
@@ -40,6 +42,7 @@ const Settings = ({ data, onUpdate, onSignOut, onDeleteAccount }) => {
     height: () => <HeightEditor data={data} units={units} onBack={close} onSave={saveAndClose}/>,
     level: () => <ActivityEditor data={data} onBack={close} onSave={saveAndClose}/>,
     bodyFat: () => <BodyFatEditor data={data} onBack={close} onSave={saveAndClose}/>,
+    email: () => <EmailEditor data={data} onBack={close} onChangeEmail={onChangeEmail}/>,
     delete: () => <DeleteAccount data={data} onBack={close} onDelete={onDeleteAccount}/>,
   };
   if (edit && editors[edit]) return editors[edit]();
@@ -52,8 +55,8 @@ const Settings = ({ data, onUpdate, onSignOut, onDeleteAccount }) => {
   return (
     <div style={{ padding: "0 0 110px" }}>
       <div style={{ padding: "10px 24px 14px" }}>
-        <div className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.16em" }}>PROFILE</div>
-        <h1 style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.02em", margin: "6px 0 0", lineHeight: 1.1 }}>Settings</h1>
+        <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>PROFILE</div>
+        <h1 style={{ fontSize: fs(28), fontWeight: 600, letterSpacing: "-0.02em", margin: "6px 0 0", lineHeight: 1.1 }}>Settings</h1>
       </div>
 
       {/* Profile card */}
@@ -63,11 +66,11 @@ const Settings = ({ data, onUpdate, onSignOut, onDeleteAccount }) => {
             width: 56, height: 56, borderRadius: 16, flex: "none",
             background: "var(--accent)", color: "var(--accent-ink)",
             display: "flex", alignItems: "center", justifyContent: "center",
-            fontFamily: "var(--f-display)", fontSize: 22, fontWeight: 700,
+            fontFamily: "var(--f-display)", fontSize: fs(22), fontWeight: 700,
           }}>{data.initials}</div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.01em" }}>{data.name}</div>
-            <div className="mono" style={{ fontSize: 11, color: "var(--text-3)", marginTop: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            <div style={{ fontSize: fs(17), fontWeight: 600, letterSpacing: "-0.01em" }}>{data.name}</div>
+            <div className="mono" style={{ fontSize: fs(12), color: "var(--text-3)", marginTop: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {data.email} · Member since {data.since}
             </div>
           </div>
@@ -92,7 +95,7 @@ const Settings = ({ data, onUpdate, onSignOut, onDeleteAccount }) => {
       <div style={{ padding: "0 20px 16px" }}>
         <div className="row between" style={{ padding: "0 4px 10px" }}>
           <span className="section-title">Macro split</span>
-          <button type="button" onClick={() => setEdit("targets")} aria-label="Edit macro split" className="mono" style={{ fontSize: 11, color: "var(--accent)", letterSpacing: "0.08em", textTransform: "uppercase", fontWeight: 600 }}>EDIT</button>
+          <button type="button" onClick={() => setEdit("targets")} aria-label="Edit macro split" className="mono" style={{ fontSize: fs(12), color: "var(--accent)", letterSpacing: "0.08em", textTransform: "uppercase", fontWeight: 600 }}>EDIT</button>
         </div>
         <div className="card" style={{ padding: "18px 20px" }}>
           <div className="row" style={{ gap: 10, marginBottom: 14 }}>
@@ -125,6 +128,9 @@ const Settings = ({ data, onUpdate, onSignOut, onDeleteAccount }) => {
       </SettingSection>
 
       <SettingSection title="Account">
+        {onChangeEmail && (
+          <SettingRow icon="mail" label="Email" value={data.pendingEmail ? "Confirm in inbox" : data.email} chevron onClick={() => setEdit("email")}/>
+        )}
         {PRIVACY_POLICY_URL && (
           <SettingRow icon="shield" label="Privacy policy" chevron onClick={() => window.open(PRIVACY_POLICY_URL, "_blank")}/>
         )}
@@ -133,7 +139,7 @@ const Settings = ({ data, onUpdate, onSignOut, onDeleteAccount }) => {
       </SettingSection>
 
       <div style={{ padding: "16px 24px 0", textAlign: "center" }}>
-        <div className="mono" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.16em" }}>PLATEIQ · v1.0.4</div>
+        <div className="mono" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>PLATEIQ · v1.0.4</div>
       </div>
     </div>
   );
@@ -157,7 +163,7 @@ const EditScreen = ({ title, onBack, children, onSave, valid = true, saveLabel =
         <button type="button" aria-label="Back" onClick={onBack} style={{ width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 10, color: "var(--text-2)" }}>
           <Icon name="back" size={20}/>
         </button>
-        <h1 style={{ fontSize: 18, fontWeight: 600, letterSpacing: "-0.01em", flex: 1, margin: 0 }}>{title}</h1>
+        <h1 style={{ fontSize: fs(18), fontWeight: 600, letterSpacing: "-0.01em", flex: 1, margin: 0 }}>{title}</h1>
       </div>
       <div style={{ padding: "8px 24px 0" }}>
         {children}
@@ -172,7 +178,7 @@ const EditScreen = ({ title, onBack, children, onSave, valid = true, saveLabel =
 
 const Field = ({ id, label, unit, value, onChange, decimals = 1, maxLen = 4, hint }) => (
   <div className="card" style={{ padding: "14px 18px", flex: 1 }}>
-    <label htmlFor={id} className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.16em" }}>{label}</label>
+    <label htmlFor={id} className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>{label}</label>
     <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: 6 }}>
       <input id={id} value={value} inputMode={decimals ? "decimal" : "numeric"} autoComplete="off"
         onChange={(e) => {
@@ -181,15 +187,15 @@ const Field = ({ id, label, unit, value, onChange, decimals = 1, maxLen = 4, hin
           onChange(rest.length ? `${i.slice(0, maxLen)}.${rest.join("").slice(0, decimals)}` : i.slice(0, maxLen));
         }}
         className="mono"
-        style={{ fontSize: 30, fontWeight: 600, letterSpacing: "-0.03em", background: "transparent", border: "none", outline: "none", color: "var(--text)", width: "100%", padding: 0, minWidth: 0, caretColor: "var(--accent)" }}/>
-      {unit && <span className="mono up" style={{ fontSize: 11, color: "var(--text-3)", letterSpacing: "0.14em" }}>{unit}</span>}
+        style={{ fontSize: fs(30), fontWeight: 600, letterSpacing: "-0.03em", background: "transparent", border: "none", outline: "none", color: "var(--text)", width: "100%", padding: 0, minWidth: 0, caretColor: "var(--accent)" }}/>
+      {unit && <span className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.14em" }}>{unit}</span>}
     </div>
-    {hint && <div className="mono" style={{ fontSize: 10, color: "var(--text-3)", marginTop: 6, letterSpacing: "0.04em" }}>{hint}</div>}
+    {hint && <div style={{ fontSize: fs(13), color: "var(--text-3)", marginTop: 6 }}>{hint}</div>}
   </div>
 );
 
 const Note = ({ children, tone }) => (
-  <p style={{ fontSize: 13, lineHeight: 1.5, color: tone === "warn" ? "var(--danger)" : "var(--text-2)", margin: "14px 4px 0" }}>{children}</p>
+  <p style={{ fontSize: fs(13), lineHeight: 1.5, color: tone === "warn" ? "var(--danger)" : "var(--text-2)", margin: "14px 4px 0" }}>{children}</p>
 );
 
 // Shows what the daily targets become after a change, with a switch to keep the current ones
@@ -200,9 +206,9 @@ const RecalcNote = ({ before, after, apply, onApply }) => {
       <label style={{ display: "flex", alignItems: "center", gap: 12, cursor: "pointer" }}>
         <input type="checkbox" checked={apply} onChange={(e) => onApply(e.target.checked)}
           style={{ width: 18, height: 18, accentColor: "var(--accent)", flex: "none" }}/>
-        <span style={{ flex: 1, fontSize: 14, fontWeight: 500 }}>Update my daily targets</span>
+        <span style={{ flex: 1, fontSize: fs(14), fontWeight: 500 }}>Update my daily targets</span>
       </label>
-      <div className="mono" style={{ fontSize: 11, color: "var(--text-2)", marginTop: 8, letterSpacing: "0.04em", lineHeight: 1.6 }}>
+      <div className="mono" style={{ fontSize: fs(12), color: "var(--text-2)", marginTop: 8, letterSpacing: "0.04em", lineHeight: 1.6 }}>
         {(+before.calorieGoal).toLocaleString()} → <span style={{ color: apply ? "var(--accent)" : "var(--text-2)" }}>{(+after.calorieGoal).toLocaleString()} KCAL</span>
         {" · "}P {after.pGoal}g · C {after.cGoal}g · F {after.fGoal}g
       </div>
@@ -215,10 +221,45 @@ const NameEditor = ({ data, onBack, onSave }) => {
   return (
     <EditScreen title="Your name" onBack={onBack} valid={name.trim().length > 0} onSave={() => onSave({ name: name.trim() })}>
       <div className="card" style={{ padding: "14px 18px" }}>
-        <label htmlFor="name-input" className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.16em" }}>NAME</label>
+        <label htmlFor="name-input" className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>NAME</label>
         <input id="name-input" value={name} onChange={(e) => setName(e.target.value.slice(0, 60))} autoComplete="name"
-          style={{ marginTop: 6, fontSize: 20, fontWeight: 500, background: "transparent", border: "none", outline: "none", color: "var(--text)", width: "100%", fontFamily: "var(--f-display)", padding: 0 }}/>
+          style={{ marginTop: 6, fontSize: fs(20), fontWeight: 500, background: "transparent", border: "none", outline: "none", color: "var(--text)", width: "100%", fontFamily: "var(--f-display)", padding: 0 }}/>
       </div>
+    </EditScreen>
+  );
+};
+
+const looksLikeEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
+
+// Change sign-in email. With Supabase the change waits until the confirmation link is opened.
+const EmailEditor = ({ data, onBack, onChangeEmail }) => {
+  const [email, setEmail] = React.useState("");
+  const [sentTo, setSentTo] = React.useState(data.pendingEmail || null);
+  const same = email.trim().toLowerCase() === (data.email || "").toLowerCase();
+  const save = async () => {
+    const result = await onChangeEmail(email.trim());
+    if (!result) return;
+    if (result.needsConfirmation) { setSentTo(email.trim()); setEmail(""); }
+    else onBack();
+  };
+  return (
+    <EditScreen title="Email" onBack={onBack} valid={looksLikeEmail(email) && !same} saveLabel="Change email" onSave={save}>
+      <div className="card" style={{ padding: "14px 18px", marginBottom: 12 }}>
+        <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>CURRENT</div>
+        <div style={{ marginTop: 6, fontSize: fs(16), overflow: "hidden", textOverflow: "ellipsis" }}>{data.email}</div>
+      </div>
+      <div className="card" style={{ padding: "14px 18px" }}>
+        <label htmlFor="email-input" className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>NEW EMAIL</label>
+        <input id="email-input" type="email" value={email} onChange={(e) => setEmail(e.target.value.slice(0, 254))}
+          autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="email"
+          style={{ marginTop: 6, fontSize: fs(18), fontWeight: 500, background: "transparent", border: "none", outline: "none", color: "var(--text)", width: "100%", fontFamily: "var(--f-display)", padding: 0 }}/>
+      </div>
+      {same && <Note tone="warn">That's already your email.</Note>}
+      {sentTo ? (
+        <Note>We've sent a confirmation link to <strong>{sentTo}</strong>. Open it to finish the change. You may also get a link at your current address that needs opening too. Until then, keep signing in with {data.email}.</Note>
+      ) : (
+        <Note>We'll email a link to confirm the new address. Your email only changes once you open it.</Note>
+      )}
     </EditScreen>
   );
 };
@@ -236,13 +277,13 @@ const GoalEditor = ({ data, units, onBack, onSave }) => {
       onSave={() => onSave({ goal, ...(goal === "fat" ? { targetWeight: targetLb } : {}), ...(apply ? after : {}) })}>
       <div role="radiogroup" aria-label="Goal type" className="col gap-8">
         {GOALS.map(g => (
-          <OptionButton key={g.id} selected={goal === g.id} onClick={() => setGoal(g.id)} title={g.title} sub={g.sub}/>
+          <OptionButton key={g.id} selected={goal === g.id} onClick={() => setGoal(g.id)} title={g.title} sub={g.id === "fat" ? `${g.sub} · ${shortPace(units)}` : g.sub}/>
         ))}
       </div>
       {goal === "fat" && (
         <div style={{ marginTop: 14 }}>
           <Field id="goal-target" label="GOAL WEIGHT" unit={weightUnit(units)} value={target} onChange={setTarget}
-            hint={`YOU'RE AT ${fmtWeight(data.weight, units).toUpperCase()} NOW`}/>
+            hint={`You're at ${fmtWeight(data.weight, units)} now`}/>
           {!targetOk && target !== "" && <Note tone="warn">Your goal weight needs to be below your current weight.</Note>}
         </div>
       )}
@@ -263,15 +304,15 @@ const TargetsEditor = ({ data, onBack, onSave }) => {
     <EditScreen title="Daily calories & macros" onBack={onBack} valid={valid}
       onSave={() => onSave({ pGoal: +p || 0, cGoal: +c || 0, fGoal: +f || 0, calorieGoal: kcal })}>
       <div className="card" style={{ padding: "20px 22px", textAlign: "center" }}>
-        <div className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.16em" }}>DAILY CALORIES</div>
-        <div className="mono" aria-live="polite" style={{ fontSize: 44, fontWeight: 600, letterSpacing: "-0.04em", color: "var(--accent)", marginTop: 6, lineHeight: 1 }}>
+        <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>DAILY CALORIES</div>
+        <div className="mono" aria-live="polite" style={{ fontSize: fs(44), fontWeight: 600, letterSpacing: "-0.04em", color: "var(--accent)", marginTop: 6, lineHeight: 1 }}>
           {kcal.toLocaleString()}
         </div>
-        <div className="mono" style={{ fontSize: 10, color: "var(--text-3)", marginTop: 8, letterSpacing: "0.06em" }}>
-          WORKED OUT FROM YOUR MACROS · RECOMMENDED {rec.calorieGoal.toLocaleString()}
+        <div style={{ fontSize: fs(13), color: "var(--text-3)", marginTop: 8 }}>
+          Worked out from your macros · recommended {rec.calorieGoal.toLocaleString()}
         </div>
       </div>
-      <div className="row gap-10" style={{ marginTop: 12 }}>
+      <div className="row gap-10 adapt-stack-l" style={{ marginTop: 12 }}>
         <Field id="t-p" label="PROTEIN" unit="g" value={p} onChange={setP} decimals={0}/>
         <Field id="t-c" label="CARBS" unit="g" value={c} onChange={setC} decimals={0}/>
         <Field id="t-f" label="FAT" unit="g" value={f} onChange={setF} decimals={0}/>
@@ -279,7 +320,7 @@ const TargetsEditor = ({ data, onBack, onSave }) => {
       {!valid && <Note tone="warn">That adds up to {kcal.toLocaleString()} kcal. Daily calories need to be between 800 and 8,000.</Note>}
       <Note>Protein and carbs have 4 kcal per gram, fat has 9. Change the grams and your daily calories update to match.</Note>
       <button type="button" onClick={useRecommended} className="mono"
-        style={{ marginTop: 14, fontSize: 11, color: "var(--accent)", letterSpacing: "0.08em", textTransform: "uppercase", fontWeight: 600, padding: "6px 4px" }}>
+        style={{ marginTop: 14, fontSize: fs(12), color: "var(--accent)", letterSpacing: "0.08em", textTransform: "uppercase", fontWeight: 600, padding: "6px 4px" }}>
         Use recommended
       </button>
     </EditScreen>
@@ -294,7 +335,7 @@ const TargetWeightEditor = ({ data, units, onBack, onSave }) => {
   return (
     <EditScreen title="Goal weight" onBack={onBack} valid={valid} onSave={() => onSave({ targetWeight: lb })}>
       <Field id="target-weight" label="GOAL WEIGHT" unit={weightUnit(units)} value={target} onChange={setTarget}
-        hint={`YOU'RE AT ${fmtWeight(data.weight, units).toUpperCase()} NOW`}/>
+        hint={`You're at ${fmtWeight(data.weight, units)} now`}/>
       {timeline && <Note>At a steady, healthy pace ({healthyPace(units)}), you'd reach it around {timeline.date}.</Note>}
       {!valid && target !== "" && <Note tone="warn">Your goal weight needs to be below your current weight.</Note>}
     </EditScreen>
@@ -375,24 +416,24 @@ const DeleteAccount = ({ data, onBack, onDelete }) => {
   return (
     <EditScreen title="Delete account" onBack={onBack} valid={valid} danger saveLabel="Delete my account" onSave={onDelete}>
       <div className="card" style={{ padding: "18px 20px" }}>
-        <p style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>This can't be undone.</p>
-        <p style={{ margin: "10px 0 0", fontSize: 13, lineHeight: 1.55, color: "var(--text-2)" }}>
+        <p style={{ margin: 0, fontSize: fs(15), fontWeight: 600 }}>This can't be undone.</p>
+        <p style={{ margin: "10px 0 0", fontSize: fs(13), lineHeight: 1.55, color: "var(--text-2)" }}>
           Your account ({data.email}), your plan and every food you've logged will be permanently deleted
           {isLocalMode ? " from this browser" : ""}. You'll be signed out straight away.
         </p>
       </div>
       <div className="card" style={{ padding: "14px 18px", marginTop: 12 }}>
-        <label htmlFor="delete-confirm" className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.16em" }}>TYPE DELETE TO CONFIRM</label>
+        <label htmlFor="delete-confirm" className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>TYPE "DELETE" TO CONFIRM</label>
         <input id="delete-confirm" value={typed} onChange={(e) => setTyped(e.target.value.slice(0, 10))} autoComplete="off" autoCapitalize="characters"
           className="mono"
-          style={{ marginTop: 6, fontSize: 20, fontWeight: 600, letterSpacing: "0.08em", background: "transparent", border: "none", outline: "none", color: "var(--text)", width: "100%", padding: 0 }}/>
+          style={{ marginTop: 6, fontSize: fs(20), fontWeight: 600, letterSpacing: "0.08em", background: "transparent", border: "none", outline: "none", color: "var(--text)", width: "100%", padding: 0 }}/>
       </div>
     </EditScreen>
   );
 };
 
 const OptionButton = ({ selected, onClick, title, sub }) => (
-  <button type="button" role="radio" aria-checked={selected} onClick={onClick}
+  <button type="button" role="radio" aria-checked={selected} onClick={(e) => { if (!selected) haptic.select(); onClick?.(e); }}
     style={{
       padding: "14px 18px", borderRadius: 14, textAlign: "left", width: "100%",
       background: selected ? "var(--accent)" : "var(--card)",
@@ -401,8 +442,8 @@ const OptionButton = ({ selected, onClick, title, sub }) => (
       display: "flex", alignItems: "center", gap: 12,
     }}>
     <div style={{ flex: 1 }}>
-      <div style={{ fontSize: 14, fontWeight: 600 }}>{title}</div>
-      <div className="mono" style={{ fontSize: 10, color: selected ? "inherit" : "var(--text-3)", opacity: selected ? 0.75 : 1, marginTop: 3, letterSpacing: "0.06em" }}>{sub}</div>
+      <div style={{ fontSize: fs(14), fontWeight: 600 }}>{title}</div>
+      <div className="mono" style={{ fontSize: fs(12), color: selected ? "inherit" : "var(--text-3)", opacity: selected ? 0.75 : 1, marginTop: 3, letterSpacing: "0.06em" }}>{sub}</div>
     </div>
     {selected && <Icon name="check" size={18} stroke={2.25}/>}
   </button>
@@ -422,7 +463,7 @@ const SettingSection = ({ title, children }) => (
 const SettingRow = ({ icon, label, value, chevron, danger, last, onClick, children }) => {
   const Tag = onClick ? "button" : "div";
   return (
-  <Tag type={onClick ? "button" : undefined} onClick={onClick} style={{
+  <Tag type={onClick ? "button" : undefined} onClick={onClick} className="adapt-row" style={{
     padding: "14px 0", display: "flex", alignItems: "center", gap: 14, width: "100%", textAlign: "left",
     borderBottom: last ? "none" : "1px solid var(--border)",
   }}>
@@ -433,23 +474,23 @@ const SettingRow = ({ icon, label, value, chevron, danger, last, onClick, childr
     }}>
       <Icon name={icon} size={15}/>
     </div>
-    <span style={{ flex: 1, fontSize: 14, fontWeight: 500, color: danger ? "var(--danger)" : "var(--text)" }}>{label}</span>
-    {value && <span className="mono" style={{ fontSize: 12, color: "var(--text-2)", textAlign: "right" }}>{value}</span>}
+    <span style={{ flex: 1, fontSize: fs(14), fontWeight: 500, color: danger ? "var(--danger)" : "var(--text)" }}>{label}</span>
+    {value && <span className="mono adapt-value" style={{ fontSize: fs(12), color: "var(--text-2)", textAlign: "right", minWidth: 0, maxWidth: "55%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{value}</span>}
     {children}
-    {chevron && <Icon name="chevron" size={16} stroke={1.75}/>}
+    {chevron && <span className="adapt-chevron" style={{ display: "flex" }}><Icon name="chevron" size={16} stroke={1.75}/></span>}
   </Tag>
   );
 };
 
 const Toggle = ({ value, onChange, label }) => (
-  <button type="button" role="switch" aria-checked={value} aria-label={label} onClick={() => onChange(!value)} style={{
-    width: 44, height: 26, borderRadius: 999, padding: 3,
+  <button type="button" role="switch" aria-checked={value} aria-label={label} onClick={() => { haptic.select(); onChange(!value); }} style={{
+    width: 51, height: 31, borderRadius: 999, padding: 2, flex: "none",
     background: value ? "var(--accent)" : "var(--border-2)", transition: "background 0.2s",
   }}>
     <div style={{
-      width: 20, height: 20, borderRadius: 999,
+      width: 27, height: 27, borderRadius: 999,
       background: value ? "var(--accent-ink)" : "var(--shell)",
-      transform: `translateX(${value ? 18 : 0}px)`, transition: "transform 0.2s",
+      transform: `translateX(${value ? 20 : 0}px)`, transition: "transform 0.2s",
     }}/>
   </button>
 );
@@ -457,8 +498,8 @@ const Toggle = ({ value, onChange, label }) => (
 const SegToggle = ({ value, onChange, options, label }) => (
   <div role="radiogroup" aria-label={label} style={{ display: "flex", padding: 3, background: "var(--card-2)", borderRadius: 10 }}>
     {options.map(([id, text]) => (
-      <button key={id} type="button" role="radio" aria-checked={value === id} onClick={() => onChange(id)} style={{
-        padding: "6px 12px", borderRadius: 8, fontSize: 12, fontWeight: 600,
+      <button key={id} type="button" role="radio" aria-checked={value === id} onClick={() => { if (value !== id) haptic.select(); onChange(id); }} style={{
+        padding: "6px 12px", borderRadius: 8, fontSize: fs(12), fontWeight: 600,
         background: value === id ? "var(--text)" : "transparent",
         color: value === id ? "var(--shell)" : "var(--text-2)",
         transition: "all 0.15s",
@@ -471,10 +512,10 @@ const SplitPill = ({ label, pct, grams, color }) => (
   <div style={{ flex: 1, padding: "10px 12px", border: "1px solid var(--border)", borderRadius: 12 }}>
     <div className="row gap-6" style={{ alignItems: "center" }}>
       <div style={{ width: 8, height: 8, borderRadius: 2, background: color }}/>
-      <span className="mono up" style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.14em" }}>{label}</span>
+      <span className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.14em" }}>{label}</span>
     </div>
-    <div className="mono" style={{ fontSize: 18, fontWeight: 600, letterSpacing: "-0.02em", marginTop: 6 }}>{pct}%</div>
-    <div className="mono" style={{ fontSize: 10, color: "var(--text-3)", marginTop: 2 }}>{grams}g</div>
+    <div className="mono" style={{ fontSize: fs(18), fontWeight: 600, letterSpacing: "-0.02em", marginTop: 6 }}>{pct}%</div>
+    <div className="mono" style={{ fontSize: fs(12), color: "var(--text-3)", marginTop: 2 }}>{grams}g</div>
   </div>
 );
 

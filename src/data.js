@@ -63,7 +63,7 @@ const mealToRow = (m) => {
 };
 
 // ---- Supabase backend ----
-const toUser = (u) => ({ id: u.id, email: u.email, createdAt: u.created_at, meta: u.user_metadata || {} });
+const toUser = (u) => ({ id: u.id, email: u.email, pendingEmail: u.new_email || null, createdAt: u.created_at, meta: u.user_metadata || {} });
 
 const remote = {
   async getUser() {
@@ -106,6 +106,13 @@ const remote = {
     recoveryPending = false;
   },
   finishRecovery() { recoveryPending = false; },
+  // Supabase emails a confirmation link (to the new address, and to the old one too while
+  // "Secure email change" is on). The address only changes once the link is opened.
+  async changeEmail(email) {
+    const { data, error } = await supabase.auth.updateUser({ email: email.trim() }, { emailRedirectTo: authRedirect() });
+    if (error) throw error;
+    return { user: toUser(data.user), needsConfirmation: data.user.email !== email.trim().toLowerCase() };
+  },
   // iPhone app only: an email link opened the app (plateiq://auth#access_token=…&type=recovery).
   // On the web, supabase-js reads the link from the page address by itself.
   async openAuthLink(url) {
@@ -212,6 +219,19 @@ const local = {
   onPasswordRecovery() { return () => {}; },
   async updatePassword() { throw new Error("Password reset needs Supabase to be connected."); },
   finishRecovery() {},
+  async changeEmail(email) {
+    const users = read("users", {});
+    const session = read("session", null);
+    const key = normEmail(email);
+    if (users[key]) throw new Error("An account with that email already exists on this device.");
+    const user = { ...session, email: key };
+    delete users[session.email];
+    users[key] = user;
+    write("users", users);
+    write("session", user);
+    emit(user);
+    return { user, needsConfirmation: false };
+  },
   async openAuthLink() {},
   async signOut() { localStorage.removeItem(LS + "session"); emit(null); },
   async loadProfile(user) { return read(`profile.${user.id}`, null); },

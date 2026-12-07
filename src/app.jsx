@@ -1,4 +1,5 @@
 import React from "react";
+import { fs } from "./type.js";
 import { Capacitor } from "@capacitor/core";
 import { App as CapApp } from "@capacitor/app";
 import { api, dayFromOffset } from "./data.js";
@@ -10,6 +11,7 @@ import { Onboarding, NewPasswordForm } from "./onboarding.jsx";
 import { StatusBar, TabBar } from "./primitives.jsx";
 import { Progress } from "./progress.jsx";
 import { Settings } from "./settings.jsx";
+import { haptic, confirmAction } from "./native.js";
 import { useTweaks, TweaksPanel, TweakSection, TweakRadio, TweakColor } from "./tweaks-panel.jsx";
 // Main App shell — phone with state, routing, auth gate, tweaks
 
@@ -33,6 +35,7 @@ const fullProfile = (profile, user, streak) => {
     firstName: parts[0],
     initials: parts.slice(0, 2).map(s => s[0]?.toUpperCase() || "").join(""),
     email: user.email,
+    pendingEmail: user.pendingEmail,
     since: new Date(user.createdAt || Date.now()).toLocaleDateString("en-GB", { month: "short", year: "numeric" }),
     streak,
   };
@@ -147,10 +150,11 @@ const App = () => {
   };
 
   // Saves go to the server first; the screen updates once they succeed
-  const save = async (fn, failMsg) => {
+  // A light "done" buzz on success, an error buzz on failure (iPhone only)
+  const save = async (fn, failMsg, { quiet = false } = {}) => {
     setError("");
-    try { await fn(); return true; }
-    catch (e) { setError(`${failMsg}: ${e.message}`); return false; }
+    try { await fn(); if (!quiet) haptic.success(); return true; }
+    catch (e) { haptic.error(); setError(`${failMsg}: ${e.message}`); return false; }
   };
 
   const handleAddMeal = async (entry) => {
@@ -171,6 +175,15 @@ const App = () => {
     }, "Couldn't update that food")) backTo(entry.slot);
   };
 
+  // Swipe-to-delete in a list: remove it and stay on the same screen
+  const handleSwipeDelete = (entry) => {
+    const day = dayKey;
+    return save(async () => {
+      await api.deleteMeal(user.id, entry.id);
+      setDayMeals(day, m => m.filter(x => x.id !== entry.id));
+    }, "Couldn't delete that food");
+  };
+
   const handleDeleteMeal = async (entry) => {
     const day = dayKey;
     if (await save(async () => {
@@ -185,10 +198,21 @@ const App = () => {
     setProfile(next);
   }, "Couldn't save your profile");
 
+  // Resolves { needsConfirmation } once requested, or null if it failed
+  const handleChangeEmail = async (email) => {
+    let result = null;
+    await save(async () => {
+      result = await api.changeEmail(email);
+      setUser(result.user);
+    }, "Couldn't change your email");
+    return result;
+  };
+
   const resetNav = () => { setTab("home"); setRoute({ name: "home" }); setDayOffset(0); setLogView("meals"); };
 
   const handleSignOut = async () => {
-    if (await save(() => api.signOut(), "Couldn't sign out")) resetNav();
+    if (!await confirmAction({ title: "Sign out of PlateIQ?", message: "Your plan and food log stay saved to your account.", action: "Sign out" })) return;
+    if (await save(() => api.signOut(), "Couldn't sign out", { quiet: true })) resetNav();
   };
 
   const handleDeleteAccount = async () => {
@@ -231,7 +255,7 @@ const App = () => {
         position: "fixed", top: 16, right: 16, zIndex: 50,
         padding: "10px 14px", borderRadius: 999,
         background: "var(--card)", border: "1px solid var(--border)",
-        color: "var(--text)", fontFamily: "var(--f-mono)", fontSize: 11,
+        color: "var(--text)", fontFamily: "var(--f-mono)", fontSize: fs(12),
         letterSpacing: "0.12em", textTransform: "uppercase", textDecoration: "none",
         display: "flex", alignItems: "center", gap: 8,
       }}>
@@ -284,6 +308,7 @@ const App = () => {
                 meals={meals}
                 onBack={() => setRoute({ name: "home" })}
                 onEdit={(m) => editEntry(m, true)}
+                onDelete={handleSwipeDelete}
                 onAdd={(slot) => { setMealSlot(slot); setRoute({ name: "log", slot, fromMealDetail: true }); }}
               />
             ) : (
@@ -293,6 +318,7 @@ const App = () => {
                   <Dashboard data={data} layout={tw.dashLayout}
                     onLog={() => openLog()}
                     onMeal={(m) => editEntry(m, false)}
+                    onDeleteMeal={handleSwipeDelete}
                     view={logView} onView={setLogView}
                     onOpenMeal={openMealDetail}
                   />
@@ -301,7 +327,7 @@ const App = () => {
                 {tab === "log" && <FoodLogStub onLog={() => openLog()}/>}
                 {tab === "macros" && <MacroBreakdown data={data} variant={tw.macroChart} mealsByDay={mealsByDay} profile={me}/>}
                 {tab === "progress" && <Progress profile={me} mealsByDay={mealsByDay} onUpdate={handleUpdateProfile}/>}
-                {tab === "profile" && <Settings data={me} onUpdate={handleUpdateProfile} onSignOut={handleSignOut} onDeleteAccount={handleDeleteAccount}/>}
+                {tab === "profile" && <Settings data={me} onUpdate={handleUpdateProfile} onSignOut={handleSignOut} onDeleteAccount={handleDeleteAccount} onChangeEmail={handleChangeEmail}/>}
               </div>
             )}
             {showTabbar && (
@@ -316,7 +342,7 @@ const App = () => {
 
 const Loading = () => (
   <div role="status" aria-label="Loading" style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", height: "100%" }}>
-    <div className="mono up" style={{ fontSize: 11, color: "var(--text-3)", letterSpacing: "0.16em" }}>Loading…</div>
+    <div className="mono up" style={{ fontSize: fs(12), color: "var(--text-3)", letterSpacing: "0.16em" }}>Loading…</div>
   </div>
 );
 
@@ -324,10 +350,10 @@ const ErrorBanner = ({ message, onClose }) => (
   <div role="alert" style={{
     position: "absolute", top: "calc(env(safe-area-inset-top, 0px) + 52px)", left: 16, right: 16, zIndex: 20,
     padding: "12px 14px", borderRadius: 12, display: "flex", gap: 10, alignItems: "flex-start",
-    background: "var(--card)", border: "1px solid var(--danger)", color: "var(--text)", fontSize: 13, lineHeight: 1.4,
+    background: "var(--card)", border: "1px solid var(--danger)", color: "var(--text)", fontSize: fs(13), lineHeight: 1.4,
   }}>
     <span style={{ flex: 1 }}>{message}</span>
-    <button type="button" aria-label="Dismiss" onClick={onClose} style={{ color: "var(--text-2)", fontSize: 16, lineHeight: 1 }}>×</button>
+    <button type="button" aria-label="Dismiss" onClick={onClose} style={{ color: "var(--text-2)", fontSize: fs(16), lineHeight: 1 }}>×</button>
   </div>
 );
 

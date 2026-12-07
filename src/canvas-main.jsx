@@ -1,6 +1,7 @@
 // Design canvas: every screen laid out as artboards (was "PlateIQ Canvas.html")
 import React from "react";
 import ReactDOM from "react-dom/client";
+import "./fonts.js";
 import "./styles.css";
 import { DesignCanvas, DCSection, DCArtboard } from "./design-canvas.jsx";
 import { StatusBar, TabBar } from "./primitives.jsx";
