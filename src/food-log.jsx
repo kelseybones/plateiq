@@ -247,7 +247,8 @@ const FoodDetail = ({ food, entry, mealSlot, onBack, onLog, onDelete }) => {
 
   const valid = g > 0;
   // Quick-pick amounts (deduped); anything else typed in counts as "Custom"
-  const presets = [...new Set([food.servingG, food.servingG * 0.5, food.servingG * 1.5, food.servingG * 2, 100].map(Math.round))];
+  // Three quick amounts (half, one and two servings) plus Custom, all on one row
+  const presets = [...new Set([food.servingG * 0.5, food.servingG, food.servingG * 2].map(Math.round))].filter(v => v > 0);
   const isCustom = g > 0 && !presets.includes(g);
 
   return (
@@ -303,12 +304,13 @@ const FoodDetail = ({ food, entry, mealSlot, onBack, onLog, onDelete }) => {
           </div>
 
           {/* Quick grams chips */}
-          <div className="row gap-6" style={{ marginTop: 14, flexWrap: "wrap" }}>
+          <div className="row gap-6" style={{ marginTop: 14 }}>
             {presets.map((val, i) => {
               return (
                 <button key={i} type="button" aria-pressed={g === val} onClick={() => setGrams(String(val))}
                   style={{
-                    padding: "6px 12px", borderRadius: 999,
+                    flex: "1 1 0", minWidth: 0, whiteSpace: "nowrap",
+                    padding: "6px 8px", borderRadius: 999,
                     background: g === val ? "var(--text)" : "transparent",
                     color: g === val ? "var(--shell)" : "var(--text-2)",
                     border: `1px solid ${g === val ? "var(--text)" : "var(--border-2)"}`,
@@ -318,7 +320,8 @@ const FoodDetail = ({ food, entry, mealSlot, onBack, onLog, onDelete }) => {
             })}
             <button type="button" aria-pressed={isCustom} onClick={() => inputRef.current && inputRef.current.focus()}
               style={{
-                padding: "6px 12px", borderRadius: 999,
+                flex: "1.3 1 0", minWidth: 0, whiteSpace: "nowrap",
+                padding: "6px 8px", borderRadius: 999,
                 background: isCustom ? "var(--text)" : "transparent",
                 color: isCustom ? "var(--shell)" : "var(--text-2)",
                 border: isCustom ? "1px solid var(--text)" : "1px dashed var(--border-2)",
