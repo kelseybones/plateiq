@@ -106,7 +106,7 @@ const StepBody = ({ units = "imperial", onUnits, weight, onWeight, height, onHei
         ) : (
           <>
             <NumField label="HEIGHT" unit="ft" value={ft} onChange={onFt} maxLen={1}/>
-            <NumField label=" " unit="in" value={inch} onChange={onInch} maxLen={2}/>
+            <NumField label="" unit="in" value={inch} onChange={onInch} maxLen={2}/>
           </>
         )}
       </div>
@@ -150,7 +150,7 @@ const NumField = ({ label, unit, value, onChange, maxLen = 4, decimals = 0 }) =>
   };
   return (
   <div style={{ flex: 1, padding: "14px 16px", background: "var(--card)", border: "1px solid var(--border)", borderRadius: 14 }}>
-    <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }}>{label}</div>
+    <div className="mono up" style={{ fontSize: 12, color: "var(--text-3)", letterSpacing: "0.16em" }} aria-hidden={!label}>{label || "\u00a0"}</div>
     <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: 6 }}>
       <input value={value} inputMode={decimals ? "decimal" : "numeric"}
         onChange={(e) => onChange(clean(e.target.value))}
